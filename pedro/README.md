@@ -14,8 +14,9 @@ All classes are in the `pedro` package, in [`src/pedro/`](src/pedro/).
 
 ## Tuning a new robot
 1. Set motor names, directions and odometry settings in `Constants.java` to match your Driver Station hardware configuration.
-2. Deploy, then run the **Tuning** OpMode and work through the tuners in order, following the tuning guide on the [Pedro Pathing website](https://pedropathing.com).
-3. Copy each tuned value into `Constants.java`.
+2. Deploy and run the **Drive test** OpMode (Driver Station, "Tuning" group). It drives robot-centric, so it works before the odometry is set up: push the left stick up and check all four wheels turn forward. Flip any that don't in `Constants.java`, and redeploy.
+3. Run the **Tuning** OpMode and work through the tuners in order, following the tuning guide on the [Pedro Pathing website](https://pedropathing.com).
+4. Copy each tuned value into `Constants.java`.
 
 Build paths with the [Pedro Pathing Visualizer](https://visualizer.pedropathing.com) and paste the generated code into your Auto's `Paths` class.
 
