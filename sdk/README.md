@@ -67,7 +67,7 @@ Everything is in the `sdk` package, in [`src/sdk/`](src/sdk/):
 | [`sdk.auto`](src/sdk/auto/) | `AutoMenu`, `Alliance`, `FieldSymmetry`, `PoseMemory` | No |
 | [`sdk.vision`](src/sdk/vision/) | `Randomization` (LEFT/CENTER/RIGHT), `Vote` | No |
 | [`sdk.tuning`](src/sdk/tuning/) | `Tunable`, `TuneReport`, `StepScore`, `SavedGains`, `Tunables` (finds parts to tune) | No |
-| [`sdk.hardware`](src/sdk/hardware/) | `Motor`, `Servo` (what parts talk to), `PieceColor`, `SimMotor` (a pretend motor with physics) | No |
+| [`sdk.hardware`](src/sdk/hardware/) | `Motor`, `Servo` (what parts talk to), `MotorPair` (two motors as one), `PieceColor`, `SimMotor` (a pretend motor with physics) | No |
 | [`sdk.ftc`](src/sdk/ftc/) | `Hardware` (gets motors/servos/sensors by name), `GamepadController`, `Camera`, `TagReader`, `PropFinder`, `Tuning` (the robot's tuning file) | **Yes, and only this one** |
 
 **The one rule:** only `sdk.ftc` touches the FTC SDK. Parts talk to the tiny `Motor` and `Servo` interfaces, and `sdk.ftc` plugs real hardware into them. That is why the parts are unit-tested on a laptop (`./gradlew :sdk:testDebugUnitTest`) and why the [hive simulator](../examples/README.md#the-hive-game) runs them with pretend motors. The hive build compiles the sdk without `sdk/ftc/`, so an FTC import anywhere else fails that build straight away.
@@ -173,6 +173,14 @@ race(robot.shooter.spin(4200),
 | `spinUp(rpm)` | Succeeds once at speed and keeps spinning until `stop()` |
 | `stop()` | |
 | `rpm()`, `targetRpm()`, `atSpeed()` | |
+
+**Two motors on one wheel** (or one lift, one arm)? Give the part a [`MotorPair`](src/sdk/hardware/MotorPair.java): both get the same power, and the first one's encoder is read. Reverse one so they push the same way:
+
+```java
+shooter = register(new Flywheel(new MotorPair(
+        hw.motor("shooterLeft").coast(),
+        hw.motor("shooterRight").coast().reversed()), 28).maxRpm(6000));
+```
 
 ---
 

@@ -26,22 +26,29 @@ jobs:
         run: ./gradlew --console=plain :framework:test :sdk:testDebugUnitTest :examples:compileJava :robot:assembleDebug
 
       - name: Compile the FTC examples
-        # Install the examples into robot/ the way the README describes, then compile
+        # Install the examples into robot/ the way the README describes, then compile. They go in
+        # under their own names (ExampleIntake, robot.exampleIntake), next to the drive that every
+        # Robot.java has, so they don't clash with a team's own intake once Robot.java is filled in.
         run: |
-          cp examples/ftc/Intake.java robot/src/robot/subsystems/
-          cp examples/ftc/Example*.java examples/ftc/Boilerplate*.java robot/src/robot/opmode/
+          sed 's/\bIntake\b/ExampleIntake/g' examples/ftc/Intake.java > robot/src/robot/subsystems/ExampleIntake.java
+          for f in examples/ftc/Example*.java examples/ftc/Boilerplate*.java; do
+            sed 's/\brobot\.intake\b/robot.exampleIntake/g' "$f" > "robot/src/robot/opmode/$(basename "$f")"
+          done
           sed -i \
-            -e 's|    // public final Roller intake;|    public final robot.subsystems.Intake intake;|' \
-            -e 's|        // intake = register(new Roller(.*|        intake = register(new robot.subsystems.Intake(hardwareMap));|' \
+            -e 's|^    public final Drive drive;|&\n    public final robot.subsystems.ExampleIntake exampleIntake;|' \
+            -e 's|^        drive = register(.*|&\n        exampleIntake = register(new robot.subsystems.ExampleIntake(hardwareMap));|' \
             robot/src/robot/Robot.java
-          grep -q "intake = register(new robot.subsystems.Intake" robot/src/robot/Robot.java
+          grep -q "exampleIntake = register(new robot.subsystems.ExampleIntake" robot/src/robot/Robot.java
           ./gradlew --console=plain :robot:compileDebugJavaWithJavac
 
       - name: Compile the season examples
-        # Lay each season's robot over robot/src/robot, as its README describes, then compile
+        # Lay each season's robot over robot/src/robot, as its README describes, then compile.
+        # The team's own OpModes and subsystems are written for its own Robot.java, so they are
+        # taken out first.
         run: |
           for season in examples/ftc/seasons/*/; do
             git checkout -- robot && git clean -fdq robot
+            rm -f robot/src/robot/opmode/*.java robot/src/robot/subsystems/*.java
             cp -R "$season". robot/src/robot/
             echo "== $season"
             ./gradlew --console=plain -q :robot:compileDebugJavaWithJavac
