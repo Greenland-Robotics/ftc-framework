@@ -139,7 +139,7 @@ carousel = register(new Roller(hw.crServo("carousel")));
 | `hasPiece()` | |
 
 ### ServoPart
-A servo moved between a few positions: claw, wrist, gate, kicker, drone latch. Servos can't report when they've arrived, so `setTo` waits a `moveTime` you measure once.
+A servo moved between a few positions: claw, wrist, gate, kicker, drone latch. Servos can't report when they've arrived, so `setTo` waits a `moveTime` you measure once. Find the positions themselves with the **Servo test** OpMode (Driver Station, "Tuning" group), which nudges one servo at a time and shows its position.
 
 ```java
 claw = register(new ServoPart(hw.servo("claw")).range(0.2, 0.8).moveTime(250).startAt(CLOSED));

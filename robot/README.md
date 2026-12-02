@@ -10,7 +10,7 @@ Code lives in [`src/robot/`](src/robot/):
 | [`Robot.java`](src/robot/Robot.java) | Builds the robot from its subsystems. **The only place that uses the hardware map** |
 | [`subsystems/`](src/robot/subsystems/) | Your own season subsystems: usually [sdk parts](../sdk/README.md) wrapped in the game's words (`Scorer.scoreBasket()`) |
 | [`opmode/`](src/robot/opmode/) | Your Autos and TeleOps. Start by copying a boilerplate from [`examples/ftc/`](../examples/ftc/) |
-| [`control/`](src/robot/control/) | The OpMode base classes (you extend them; you rarely edit them), the **Drive test** OpMode (check a new drivetrain's motor directions) and the **Tune mechanisms** OpMode |
+| [`control/`](src/robot/control/) | The OpMode base classes (you extend them; you rarely edit them), the **Drive test** OpMode (check a new drivetrain's motor directions), the **Servo test** OpMode (find servo positions) and the **Tune mechanisms** OpMode |
 
 Examples and boilerplates to copy from are in [`examples/ftc/`](../examples/ftc/). The behavior tree building blocks (`sequence`, `selector`, `Action`...) are documented in [`framework/README.md`](../framework/README.md).
 
@@ -22,7 +22,8 @@ Examples and boilerplates to copy from are in [`examples/ftc/`](../examples/ftc/
     - Autonomous: extend `AutoBase` and return the whole routine as one tree from `routine()`.
     - TeleOp: extend `TeleOpBase` and connect buttons to behaviors in `bindControls()`.
 
-5. **Tune** lifts, arms and flywheels with the **Tune mechanisms** OpMode (Driver Station, "Tuning" group): press Y to auto-tune, START to save on the robot. See [Tuning](../sdk/README.md#tuning).
+5. **Find servo positions** (a claw's open and closed, a gate's) with the **Servo test** OpMode (Driver Station, "Tuning" group): pick a servo with the dpad, press start (▶), and nudge it with dpad ◀▶ and the bumpers until it's where you want it. Put the number it shows in `Robot.java`.
+6. **Tune** lifts, arms and flywheels with the **Tune mechanisms** OpMode (Driver Station, "Tuning" group): press Y to auto-tune, START to save on the robot. See [Tuning](../sdk/README.md#tuning).
 
 Whole robots for past seasons, built this way, are in [`examples/ftc/seasons/`](../examples/ftc/seasons/).
 
