@@ -39,6 +39,13 @@
       "problemMatcher": []
     },
     {
+      "label": "Deploy to robot (USB)",
+      "detail": "Build, install on the Control Hub plugged into this computer by USB, and start it",
+      "type": "shell",
+      "command": "scripts/deploy-usb.sh",
+      "problemMatcher": []
+    },
+    {
       "label": "Connect to Control Hub (Wi-Fi)",
       "detail": "Connect adb to a Control Hub whose Wi-Fi network this computer has joined",
       "type": "shell",
