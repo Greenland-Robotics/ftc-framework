@@ -50,5 +50,13 @@ else
 fi
 authority_hex="$(printf '%s' "$authority" | od -An -tx1 | tr -d ' \n')"
 
+# The container can't see USB; "Deploy to robot (USB)" uses this computer's adb instead, so
+# start its server now if platform-tools is installed
+if command -v adb > /dev/null; then
+    adb start-server > /dev/null 2>&1 || warn "Could not start adb; USB deploys won't work until you run: adb devices"
+else
+    info "To deploy over USB, install Android platform-tools: brew install --cask android-platform-tools"
+fi
+
 info "Opening VS Code in the dev container"
 "$("$bootstrap" code-path)" --folder-uri "vscode-remote://dev-container+${authority_hex}/workspaces/$(basename "$repo")"

@@ -43,9 +43,25 @@ The first run takes several minutes; later runs take seconds. When VS Code opens
 2. On Linux you can then run `./open-workspace`. On Windows, open the folder in VS Code and run **Dev Containers: Reopen in Container** from the Command Palette.
 
 ### Deploying from the container
-The container can't see USB devices, so deploy over Wi-Fi:
+The container can't see USB devices itself. Deploy over a USB cable through your computer's own `adb`, or over the Control Hub's Wi-Fi.
+
+**Over USB (recommended):** your computer stays on its own Wi-Fi, so you keep internet while deploying.
+1. Once, install Android platform-tools on your computer (not in the container). On macOS:
+   ```bash
+   brew install --cask android-platform-tools
+   ```
+   On Windows, download [platform-tools](https://developer.android.com/tools/releases/platform-tools) and add the folder to your `PATH`.
+2. Plug a USB-C **data** cable into the Control Hub's USB-C port, and in a terminal on your computer run `adb devices`. It should list one device as `device`. `./open-workspace` starts `adb` for you; after a restart, run `adb devices` once.
+3. In VS Code, run **Deploy to robot (USB)**. It builds the app, installs it through your computer's `adb` and starts it. If it can't find the Control Hub, it says what to check. `scripts/deploy-usb.sh --check` only checks the connection.
+
+This works with the dev container on macOS (Colima) and Windows (Docker Desktop), where the container reaches your computer as `host.docker.internal`. On Linux, deploy over Wi-Fi or [without the container](#c-vs-code-without-a-container).
+
+**Over Wi-Fi:**
 1. Join your Control Hub's Wi-Fi network.
-2. Run the **Connect to Control Hub (Wi-Fi)** task, then **Deploy to robot** (see [everyday use](#everyday-use-in-vs-code)).
+2. Run the **Connect to Control Hub (Wi-Fi)** task. It should print `connected to 192.168.43.1:5555`.
+3. Run **Deploy to robot** (see [everyday use](#everyday-use-in-vs-code)).
+
+If `adb connect` fails, or `Deploy to robot` says the device is *offline*, your computer has probably dropped back to another Wi-Fi network (one with internet). Rejoin the Control Hub's network, then run **Connect to Control Hub (Wi-Fi)** again.
 
 ---
 
@@ -113,6 +129,7 @@ All under **Terminal** → **Run Task…**, in or out of the container:
 | **Build** (`Ctrl/Cmd+Shift+B`) | Compiles the Robot Controller app |
 | **Connect to Control Hub (Wi-Fi)** | Connects `adb` to a Control Hub whose Wi-Fi network you have joined (not needed over USB) |
 | **Deploy to robot** | Installs the app on the connected Control Hub/phone and starts it |
+| **Deploy to robot (USB)** | From the dev container: builds, installs through your computer's `adb` on the Control Hub plugged in by USB, and starts it (see [deploying from the container](#deploying-from-the-container)) |
 | **Test framework** | Runs the behavior tree and sdk unit tests (no robot needed) |
 | **Run examples** | Every laptop example (behavior tree basics, hive game, tuning demo) in one page at http://localhost:8765, picked from a drop-down (see [`examples/`](../examples/README.md#running-the-behavior-tree-visualizer)) |
 | **Run tuning demo** | The sdk's auto-tuner on a simulated lift, arm or flywheel (see [Tuning](../sdk/README.md#tuning)) |
