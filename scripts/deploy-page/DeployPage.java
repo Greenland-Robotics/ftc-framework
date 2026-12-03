@@ -1,0 +1,370 @@
+import com.sun.net.httpserver.HttpExchange;
+import com.sun.net.httpserver.HttpServer;
+
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.io.OutputStream;
+import java.net.BindException;
+import java.net.InetSocketAddress;
+import java.net.Socket;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
+
+import java.util.regex.Pattern;
+
+/**
+ * The "Send code to the robot" page: a small web server, started by the dev container, that
+ * builds the robot app and puts it on the Control Hub with one button. Open http://localhost:8770.
+ *
+ * <p>It finds the robot by itself:
+ * <ul>
+ *   <li>USB: through this computer's own adb (the container can't see USB), at host.docker.internal;</li>
+ *   <li>Wi-Fi: through the container's adb, once the computer has joined the Control Hub's network.</li>
+ * </ul>
+ * It only ever runs the fixed steps below (build, install, start the app, connect over Wi-Fi), one
+ * at a time.
+ *
+ * <p>Run it from the repository root, no build needed: {@code java scripts/deploy-page/DeployPage.java [port]}
+ */
+public class DeployPage {
+    static final Path ROOT = Path.of("").toAbsolutePath();
+    static final Path PAGE = ROOT.resolve("scripts/deploy-page/index.html");
+    static final String APK = "robot/build/outputs/apk/debug/robot-debug.apk";
+    static final String APP = "com.qualcomm.ftcrobotcontroller";
+    static final String WIFI_ADDRESS = "192.168.43.1:5555";
+    static final List<String> HOST_ADB = List.of("adb", "-H", "host.docker.internal", "-P", "5037");
+    static final List<String> LOCAL_ADB = List.of("adb");
+    static final Pattern JAVA_ERROR = Pattern.compile("\\.java:\\d+: error:");
+
+    static final Job JOB = new Job();
+
+    public static void main(String[] args) throws IOException {
+        int port = args.length > 0 ? Integer.parseInt(args[0]) : 8770;
+        if (!Files.exists(PAGE)) {
+            System.err.println("Run this from the repository root: java scripts/deploy-page/DeployPage.java");
+            System.exit(1);
+        }
+        HttpServer server;
+        try {
+            server = HttpServer.create(new InetSocketAddress("0.0.0.0", port), 0);
+        } catch (BindException e) {
+            System.out.println("Something is already using port " + port + "; the page is probably running already.");
+            return;
+        }
+        server.setExecutor(Executors.newFixedThreadPool(4));
+        server.createContext("/", DeployPage::handle);
+        server.start();
+        System.out.println("Send code to the robot: http://localhost:" + port);
+    }
+
+    // ---- Web requests ----
+
+    static void handle(HttpExchange ex) throws IOException {
+        try {
+            String path = ex.getRequestURI().getPath();
+            String method = ex.getRequestMethod();
+            if (method.equals("GET") && (path.equals("/") || path.equals("/index.html"))) {
+                send(ex, 200, Files.readAllBytes(PAGE), "text/html; charset=utf-8");
+            } else if (method.equals("GET") && path.equals("/api/status")) {
+                Robot robot = findRobot();
+                sendJson(ex, 200, "{\"name\":" + str(robotName()) + ",\"branch\":" + str(gitBranch())
+                        + ",\"robot\":" + robot.json() + ",\"job\":" + JOB.json() + "}");
+            } else if (method.equals("POST") && !fromThisPage(ex)) {
+                sendJson(ex, 403, "{\"error\":\"Not allowed\"}");
+            } else if (method.equals("POST") && path.equals("/api/deploy")) {
+                Robot robot = findRobot();
+                if (robot.adb == null) {
+                    sendJson(ex, 409, "{\"error\":\"No robot found\"}");
+                } else if (!JOB.start(robot.adb, robot.serial)) {
+                    sendJson(ex, 409, "{\"error\":\"Already sending\"}");
+                } else {
+                    sendJson(ex, 200, "{\"ok\":true}");
+                }
+            } else if (method.equals("POST") && path.equals("/api/connect-wifi")) {
+                Result r = run(concat(LOCAL_ADB, "connect", WIFI_ADDRESS), 15);
+                boolean ok = r.code == 0 && r.output.contains("connected to") && !r.output.contains("failed");
+                sendJson(ex, 200, "{\"ok\":" + ok + ",\"output\":" + str(r.output.trim()) + "}");
+            } else {
+                send(ex, 404, "Not found".getBytes(StandardCharsets.UTF_8), "text/plain");
+            }
+        } finally {
+            ex.close();
+        }
+    }
+
+    /** Only this page may press the buttons, not another website open in the same browser. */
+    static boolean fromThisPage(HttpExchange ex) {
+        String origin = ex.getRequestHeaders().getFirst("Origin");
+        return origin == null || origin.matches("^https?://(localhost|127\\.0\\.0\\.1)(:\\d+)?$");
+    }
+
+    static void sendJson(HttpExchange ex, int code, String json) throws IOException {
+        send(ex, code, json.getBytes(StandardCharsets.UTF_8), "application/json");
+    }
+
+    static void send(HttpExchange ex, int code, byte[] body, String type) throws IOException {
+        ex.getResponseHeaders().set("Content-Type", type);
+        ex.getResponseHeaders().set("Cache-Control", "no-store");
+        ex.sendResponseHeaders(code, body.length);
+        try (OutputStream out = ex.getResponseBody()) {
+            out.write(body);
+        }
+    }
+
+    // ---- Finding the robot ----
+
+    /** Where the robot is: on USB, on Wi-Fi, or a problem to show; and which adb reaches it. */
+    static final class Robot {
+        String usb;
+        String wifi;
+        String problem = "";
+        List<String> adb;
+        String serial;
+
+        String json() {
+            return "{\"usb\":" + str(usb) + ",\"wifi\":" + str(wifi) + ",\"problem\":" + str(problem) + "}";
+        }
+    }
+
+    static Robot findRobot() {
+        Robot robot = new Robot();
+        List<String> usbAdb = LOCAL_ADB;
+        if (inContainer()) {
+            usbAdb = hostAdbReachable() ? HOST_ADB : null;
+            if (usbAdb == null) robot.problem = "no-computer-adb";
+        }
+        if (usbAdb != null) {
+            List<String[]> listed = devices(usbAdb);
+            List<String> usb = new ArrayList<>();
+            boolean unauthorized = false;
+            for (String[] d : listed) {
+                if (d[0].contains(":")) continue;             // Wi-Fi connections aren't USB
+                if (d[1].equals("device")) usb.add(d[0]);
+                if (d[1].equals("unauthorized")) unauthorized = true;
+            }
+            if (usb.size() == 1) {
+                robot.usb = usb.get(0);
+                robot.adb = usbAdb;
+                robot.serial = usb.get(0);
+            } else if (usb.size() > 1) {
+                robot.problem = "more-than-one";
+            } else if (unauthorized) {
+                robot.problem = "unauthorized";
+            }
+        }
+        for (String[] d : devices(LOCAL_ADB)) {
+            if (d[0].equals(WIFI_ADDRESS) && d[1].equals("device")) {
+                robot.wifi = WIFI_ADDRESS;
+                if (robot.adb == null) {
+                    robot.adb = LOCAL_ADB;
+                    robot.serial = WIFI_ADDRESS;
+                    robot.problem = "";
+                }
+            }
+        }
+        return robot;
+    }
+
+    /** Each device adb lists, as {serial, state}. */
+    static List<String[]> devices(List<String> adb) {
+        List<String[]> found = new ArrayList<>();
+        Result r = run(concat(adb, "devices"), 8);
+        if (r.code != 0) return found;
+        String[] lines = r.output.split("\n");
+        for (int i = 1; i < lines.length; i++) {
+            String[] parts = lines[i].trim().split("\\s+");
+            if (parts.length >= 2) found.add(new String[] {parts[0], parts[1]});
+        }
+        return found;
+    }
+
+    static boolean inContainer() {
+        return Files.exists(Path.of("/.dockerenv")) || System.getenv("REMOTE_CONTAINERS") != null;
+    }
+
+    static boolean hostAdbReachable() {
+        try (Socket socket = new Socket()) {
+            socket.connect(new InetSocketAddress("host.docker.internal", 5037), 1000);
+            return true;
+        } catch (IOException e) {
+            return false;
+        }
+    }
+
+    static String robotName() {
+        String name = ROOT.getFileName().toString();
+        String shorter = name.replaceAll("[-_ ]?20\\d\\d$", "");
+        return shorter.isEmpty() ? name : shorter;
+    }
+
+    static String gitBranch() {
+        Result r = run(List.of("git", "rev-parse", "--abbrev-ref", "HEAD"), 5);
+        return r.code == 0 ? r.output.trim() : "";
+    }
+
+    // ---- The deploy ----
+
+    /** The one deploy that can run at a time, and what it's doing. */
+    static final class Job {
+        static final String[] STEPS = {"Getting your code ready", "Sending it to the robot", "Starting the robot app"};
+
+        String state = "idle";      // idle, running, done, failed
+        int step = -1;
+        String message = "";
+        final List<String> details = new ArrayList<>();
+        final List<String> log = new ArrayList<>();
+        long started;
+        long finished;
+
+        synchronized boolean start(List<String> adb, String serial) {
+            if (state.equals("running")) return false;
+            state = "running";
+            step = 0;
+            message = "";
+            details.clear();
+            log.clear();
+            started = System.currentTimeMillis();
+            finished = 0;
+            Thread thread = new Thread(() -> deploy(adb, serial), "deploy");
+            thread.setDaemon(true);
+            thread.start();
+            return true;
+        }
+
+        void deploy(List<String> adb, String serial) {
+            if (stream(List.of("./gradlew", "--console=plain", ":robot:assembleDebug")) != 0) {
+                boolean mistakes;
+                synchronized (this) {
+                    mistakes = !details.isEmpty();
+                }
+                fail(mistakes
+                        ? "Your code has a mistake in it, so it can't be sent. Fix the lines below (or ask a mentor), then try again."
+                        : "Something went wrong getting the code ready. Ask a mentor to look at the details.");
+                return;
+            }
+            setStep(1);
+            if (stream(concat(adb, "-s", serial, "install", "-r", APK)) != 0) {
+                fail("The robot didn't take the code. Check the cable (or Wi-Fi) and that the robot is on, then try again.");
+                return;
+            }
+            setStep(2);
+            stream(concat(adb, "-s", serial, "shell", "monkey", "-p", APP, "-c", "android.intent.category.LAUNCHER", "1"));
+            synchronized (this) {
+                state = "done";
+                step = 3;
+                finished = System.currentTimeMillis();
+                message = "Your code is on the robot! On the Driver Station, pick your OpMode and press INIT.";
+            }
+        }
+
+        synchronized void setStep(int step) {
+            this.step = step;
+        }
+
+        synchronized void fail(String message) {
+            state = "failed";
+            this.message = message;
+            finished = System.currentTimeMillis();
+        }
+
+        synchronized void say(String line) {
+            log.add(line);
+            if (log.size() > 2000) log.subList(0, 500).clear();
+        }
+
+        /** Runs a long command, keeping its output in the log; returns its exit code. */
+        int stream(List<String> cmd) {
+            say("$ " + String.join(" ", cmd));
+            try {
+                Process p = new ProcessBuilder(cmd).directory(ROOT.toFile()).redirectErrorStream(true).start();
+                try (BufferedReader in = new BufferedReader(new InputStreamReader(p.getInputStream(), StandardCharsets.UTF_8))) {
+                    String line;
+                    while ((line = in.readLine()) != null) {
+                        say(line);
+                        if (JAVA_ERROR.matcher(line).find()) {
+                            synchronized (this) {
+                                details.add(line.trim().replaceFirst("^.*?/(robot|pedro|sdk|framework)/", "$1/"));
+                            }
+                        }
+                    }
+                }
+                return p.waitFor();
+            } catch (IOException e) {
+                say(e.toString());
+                return 1;
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                return 1;
+            }
+        }
+
+        synchronized String json() {
+            long end = finished > 0 ? finished : System.currentTimeMillis();
+            long seconds = started > 0 ? Math.round((end - started) / 1000.0) : 0;
+            List<String> lastDetails = details.subList(Math.max(0, details.size() - 20), details.size());
+            List<String> lastLog = log.subList(Math.max(0, log.size() - 300), log.size());
+            List<String> steps = List.of(STEPS);
+            return "{\"state\":" + str(state) + ",\"step\":" + step + ",\"steps\":" + strs(steps)
+                    + ",\"message\":" + str(message) + ",\"details\":" + strs(lastDetails)
+                    + ",\"log\":" + str(String.join("\n", lastLog)) + ",\"seconds\":" + seconds + "}";
+        }
+    }
+
+    // ---- Small helpers ----
+
+    record Result(int code, String output) {}
+
+    /** Runs a short command; never throws. */
+    static Result run(List<String> cmd, int timeoutSeconds) {
+        try {
+            Process p = new ProcessBuilder(cmd).directory(ROOT.toFile()).redirectErrorStream(true).start();
+            if (!p.waitFor(timeoutSeconds, TimeUnit.SECONDS)) {
+                p.destroyForcibly();
+                return new Result(1, "timed out");
+            }
+            return new Result(p.exitValue(), new String(p.getInputStream().readAllBytes(), StandardCharsets.UTF_8));
+        } catch (IOException e) {
+            return new Result(1, e.toString());
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            return new Result(1, "interrupted");
+        }
+    }
+
+    static List<String> concat(List<String> first, String... rest) {
+        List<String> all = new ArrayList<>(first);
+        all.addAll(List.of(rest));
+        return all;
+    }
+
+    static String str(String s) {
+        if (s == null) return "null";
+        StringBuilder b = new StringBuilder("\"");
+        for (char c : s.toCharArray()) {
+            switch (c) {
+                case '"' -> b.append("\\\"");
+                case '\\' -> b.append("\\\\");
+                case '\n' -> b.append("\\n");
+                case '\r' -> b.append("\\r");
+                case '\t' -> b.append("\\t");
+                default -> {
+                    if (c < 0x20) b.append(String.format("\\u%04x", (int) c));
+                    else b.append(c);
+                }
+            }
+        }
+        return b.append('"').toString();
+    }
+
+    static String strs(List<String> list) {
+        List<String> quoted = new ArrayList<>();
+        for (String s : list) quoted.add(str(s));
+        return "[" + String.join(",", quoted) + "]";
+    }
+}

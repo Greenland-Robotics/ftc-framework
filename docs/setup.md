@@ -43,6 +43,8 @@ The first run takes several minutes; later runs take seconds. When VS Code opens
 2. On Linux you can then run `./open-workspace`. On Windows, open the folder in VS Code and run **Dev Containers: Reopen in Container** from the Command Palette.
 
 ### Deploying from the container
+**The easy way: the "Send code to the robot" page.** It starts with the dev container and opens in your browser at http://localhost:8770 (if it's closed, run the **Open the send-code page** task). It shows whether the robot is found, and one button builds your code, puts it on the robot and starts it. If the code has a mistake, it shows the file and line. It finds the robot over USB or Wi-Fi by itself; set those up once as below.
+
 The container can't see USB devices itself. Deploy over a USB cable through your computer's own `adb`, or over the Control Hub's Wi-Fi.
 
 **Over USB (recommended):** your computer stays on its own Wi-Fi, so you keep internet while deploying.
@@ -129,6 +131,7 @@ All under **Terminal** → **Run Task…**, in or out of the container:
 | **Build** (`Ctrl/Cmd+Shift+B`) | Compiles the Robot Controller app |
 | **Connect to Control Hub (Wi-Fi)** | Connects `adb` to a Control Hub whose Wi-Fi network you have joined (not needed over USB) |
 | **Deploy to robot** | Installs the app on the connected Control Hub/phone and starts it |
+| **Open the send-code page** | Starts the "Send code to the robot" page at http://localhost:8770 if it isn't running (it normally starts with the dev container) |
 | **Deploy to robot (USB)** | From the dev container: builds, installs through your computer's `adb` on the Control Hub plugged in by USB, and starts it (see [deploying from the container](#deploying-from-the-container)) |
 | **Test framework** | Runs the behavior tree and sdk unit tests (no robot needed) |
 | **Run examples** | Every laptop example (behavior tree basics, hive game, tuning demo) in one page at http://localhost:8765, picked from a drop-down (see [`examples/`](../examples/README.md#running-the-behavior-tree-visualizer)) |

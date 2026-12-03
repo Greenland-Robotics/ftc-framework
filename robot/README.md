@@ -15,7 +15,7 @@ Code lives in [`src/robot/`](src/robot/):
 Examples and boilerplates to copy from are in [`examples/ftc/`](../examples/ftc/). The behavior tree building blocks (`sequence`, `selector`, `Action`...) are documented in [`framework/README.md`](../framework/README.md).
 
 ## Writing your robot code
-1. **Configure the drivetrain** in [`Constants.java`](../pedro/src/pedro/Constants.java) (motor names, directions, odometry), check the directions with the **Drive test** OpMode, and tune it with the **Tuning** OpMode. See [`pedro/`](../pedro/README.md).
+1. **Configure the drivetrain** in [`Constants.java`](../pedro/src/pedro/Constants.java) (motor names, directions, odometry), check the directions with the **Drive test** OpMode, and tune it with the **Pedro Pathing tuning** OpMode. See [`pedro/`](../pedro/README.md).
 2. **Add each mechanism** in [`Robot.java`](src/robot/Robot.java): add a field and create it with `register(...)`. Most are an [sdk part](../sdk/README.md#parts) (`Lift`, `Arm`, `Roller`, `ServoPart`, `Flywheel`) given its hardware by name: `lift = register(new Lift(hw.motor("lift")).limits(0, 3000));`.
 3. **Group parts in a season subsystem** in `subsystems/` when they work together (a lift and claw that score), or write a mechanism from scratch there when no part fits. See [Adding your own](../sdk/README.md#adding-your-own).
 4. **Write OpModes** in `opmode/`:
