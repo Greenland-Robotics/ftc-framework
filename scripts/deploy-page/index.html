@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Send code to the robot</title>
+<style>
+  :root {
+    --bg: #f4f6f8; --card: #ffffff; --text: #1d2430; --muted: #5d6878; --line: #dfe4ea;
+    --go: #1f8a4c; --go-hover: #19733f; --go-text: #ffffff;
+    --ok: #1f8a4c; --ok-bg: #e6f5ec; --bad: #c0392b; --bad-bg: #fbeceb; --wait: #b7791f; --wait-bg: #fdf4e3;
+    --code-bg: #f0f2f5;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #12161c; --card: #1b2028; --text: #e8ecf1; --muted: #9aa5b4; --line: #2c3440;
+      --go: #2fa866; --go-hover: #38bd74; --go-text: #0b1a12;
+      --ok: #4cc77f; --ok-bg: #16301f; --bad: #f07167; --bad-bg: #3a1c1a; --wait: #e0a64a; --wait-bg: #33281a;
+      --code-bg: #10141a;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 18px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  main { max-width: 720px; margin: 0 auto; padding: 32px 20px 64px; }
+  h1 { font-size: 34px; line-height: 1.2; margin: 0 0 4px; }
+  .sub { color: var(--muted); margin: 0 0 24px; font-size: 16px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 22px 24px; margin-bottom: 18px; }
+
+  .robot { display: flex; gap: 16px; align-items: center; }
+  .light { width: 22px; height: 22px; border-radius: 50%; flex: none; background: var(--muted); }
+  .light.ok { background: var(--ok); box-shadow: 0 0 0 6px var(--ok-bg); }
+  .light.bad { background: var(--bad); box-shadow: 0 0 0 6px var(--bad-bg); }
+  .light.wait { background: var(--wait); box-shadow: 0 0 0 6px var(--wait-bg); }
+  .robot-title { font-size: 22px; font-weight: 650; }
+  .robot-how { color: var(--muted); font-size: 16px; }
+
+  .help { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); }
+  .help h3 { font-size: 17px; margin: 0 0 6px; }
+  .help ol { margin: 0 0 14px; padding-left: 24px; }
+  .help li { margin: 4px 0; }
+  code { background: var(--code-bg); padding: 2px 6px; border-radius: 6px; font-size: 15px; }
+
+  button { font: inherit; cursor: pointer; border-radius: 14px; border: 0; }
+  button:disabled { cursor: not-allowed; opacity: .45; }
+  #send {
+    width: 100%; padding: 22px; font-size: 26px; font-weight: 700;
+    background: var(--go); color: var(--go-text); margin-bottom: 18px;
+  }
+  #send:hover:not(:disabled) { background: var(--go-hover); }
+  #send:focus-visible, .small:focus-visible { outline: 3px solid var(--text); outline-offset: 3px; }
+  .small { padding: 10px 16px; font-size: 16px; background: var(--code-bg); color: var(--text); border: 1px solid var(--line); }
+
+  .steps { list-style: none; margin: 0; padding: 0; }
+  .steps li { display: flex; align-items: center; gap: 14px; padding: 8px 0; font-size: 20px; color: var(--muted); }
+  .steps li.now { color: var(--text); font-weight: 650; }
+  .steps li.done { color: var(--text); }
+  .mark { width: 30px; height: 30px; border-radius: 50%; border: 3px solid var(--line); flex: none; display: grid; place-items: center; font-size: 16px; }
+  .done .mark { background: var(--ok); border-color: var(--ok); color: #fff; }
+  .now .mark { border-color: var(--wait); border-top-color: transparent; animation: spin 0.9s linear infinite; }
+  .fail .mark { background: var(--bad); border-color: var(--bad); color: #fff; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .now .mark { animation: none; border-top-color: var(--wait); } }
+  .time { color: var(--muted); font-size: 15px; margin-top: 6px; }
+
+  .result { border-radius: 12px; padding: 16px 18px; margin-top: 14px; font-size: 19px; font-weight: 600; }
+  .result.ok { background: var(--ok-bg); color: var(--ok); }
+  .result.bad { background: var(--bad-bg); color: var(--bad); }
+  .mistakes { margin: 10px 0 0; padding: 0; list-style: none; font-weight: 400; }
+  .mistakes li { font: 14px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--text); background: var(--card); border-radius: 8px; padding: 8px 10px; margin-top: 6px; overflow-wrap: anywhere; }
+
+  details { margin-top: 14px; }
+  summary { cursor: pointer; color: var(--muted); font-size: 15px; }
+  pre { background: var(--code-bg); border-radius: 10px; padding: 12px; font-size: 12.5px; line-height: 1.45; max-height: 320px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<main>
+  <h1 id="title">Send code to the robot</h1>
+  <p class="sub" id="branch">&nbsp;</p>
+
+  <section class="card" aria-live="polite">
+    <div class="robot">
+      <div class="light" id="light"></div>
+      <div>
+        <div class="robot-title" id="robot-title">Looking for the robot…</div>
+        <div class="robot-how" id="robot-how">&nbsp;</div>
+      </div>
+    </div>
+    <div class="help hidden" id="help"></div>
+  </section>
+
+  <button id="send" disabled>Send my code to the robot</button>
+
+  <section class="card hidden" id="progress" aria-live="polite">
+    <ul class="steps" id="steps"></ul>
+    <div class="time" id="time"></div>
+    <div class="result hidden" id="result"></div>
+    <details id="details">
+      <summary>Show details (for mentors)</summary>
+      <pre id="log"></pre>
+    </details>
+  </section>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+let name = "the robot";
+let lastState = null;
+
+const HELP = {
+  usb: `
+    <h3>Plugged in with a cable?</h3>
+    <ol>
+      <li>Use a USB-C cable from the computer to the Control Hub's <b>USB-C</b> port.</li>
+      <li>Make sure the robot is turned on.</li>
+      <li>Still not found? Ask a mentor to run <code>adb devices</code> in a terminal on this computer.</li>
+    </ol>`,
+  wifi: `
+    <h3>Using the robot's Wi-Fi?</h3>
+    <ol>
+      <li>Join the robot's Wi-Fi network on this computer.</li>
+      <li>Press <button class="small" id="wifi">Connect over Wi-Fi</button> <span id="wifi-msg"></span></li>
+    </ol>`,
+  "no-computer-adb": `
+    <h3>A mentor needs to set this up once</h3>
+    <ol>
+      <li>On this computer (not in VS Code), install platform-tools:
+        <code>brew install --cask android-platform-tools</code></li>
+      <li>Then run <code>adb devices</code> in a terminal on this computer.</li>
+    </ol>`,
+  unauthorized: `
+    <h3>The robot needs to say yes</h3>
+    <ol><li>Unplug the USB cable and plug it back in.</li></ol>`,
+  "more-than-one": `
+    <h3>More than one device is plugged in</h3>
+    <ol><li>Unplug everything except the robot's Control Hub.</li></ol>`,
+};
+
+function showRobot(robot) {
+  const light = $("light"), help = $("help");
+  if (robot.usb || robot.wifi) {
+    light.className = "light ok";
+    $("robot-title").textContent = `${name} is ready`;
+    $("robot-how").textContent = robot.usb ? "Plugged in with a USB cable" : "Connected over the robot's Wi-Fi";
+    help.classList.add("hidden");
+    help.dataset.kind = "";
+    return true;
+  }
+  light.className = "light bad";
+  $("robot-title").textContent = `Can't find ${name}`;
+  $("robot-how").textContent = "Connect it one of these ways:";
+  const kind = robot.problem || "none";
+  if (help.dataset.kind !== kind) {      // don't redraw while someone is reading or clicking
+    help.dataset.kind = kind;
+    help.innerHTML = robot.problem ? HELP[robot.problem] : HELP.usb + HELP.wifi;
+    const wifi = $("wifi");
+    if (wifi) wifi.onclick = connectWifi;
+  }
+  help.classList.remove("hidden");
+  return false;
+}
+
+function showJob(job) {
+  const box = $("progress");
+  if (job.state === "idle") { box.classList.add("hidden"); return; }
+  box.classList.remove("hidden");
+  $("steps").innerHTML = job.steps.map((text, i) => {
+    let cls = "", mark = "";
+    if (i < job.step || job.state === "done") { cls = "done"; mark = "✓"; }
+    else if (i === job.step && job.state === "running") cls = "now";
+    else if (i === job.step && job.state === "failed") { cls = "fail"; mark = "✕"; }
+    return `<li class="${cls}"><span class="mark" aria-hidden="true">${mark}</span>${text}</li>`;
+  }).join("");
+  $("time").textContent = job.state === "running"
+    ? `${job.seconds} seconds… (the first time can take a few minutes)`
+    : `Took ${job.seconds} seconds`;
+
+  const result = $("result");
+  if (job.state === "done" || job.state === "failed") {
+    result.className = "result " + (job.state === "done" ? "ok" : "bad");
+    result.textContent = job.message;
+    if (job.details.length) {
+      const list = document.createElement("ul");
+      list.className = "mistakes";
+      for (const d of job.details) {
+        const li = document.createElement("li");
+        li.textContent = d;
+        list.appendChild(li);
+      }
+      result.appendChild(list);
+    }
+  } else {
+    result.className = "result hidden";
+  }
+  const log = $("log");
+  const atBottom = log.scrollTop + log.clientHeight >= log.scrollHeight - 20;
+  log.textContent = job.log;
+  if (atBottom) log.scrollTop = log.scrollHeight;
+}
+
+async function refresh() {
+  try {
+    const s = await (await fetch("/api/status")).json();
+    name = s.name;
+    $("title").textContent = `Send code to ${s.name}`;
+    document.title = `Send code to ${s.name}`;
+    $("branch").textContent = s.branch ? `Code from: ${s.branch}` : "";
+    const found = showRobot(s.robot);
+    const running = s.job.state === "running";
+    $("send").disabled = !found || running;
+    $("send").textContent = running ? "Sending…" : "Send my code to the robot";
+    if (s.job.state !== lastState || running) showJob(s.job);
+    lastState = s.job.state;
+  } catch (e) {
+    $("light").className = "light bad";
+    $("robot-title").textContent = "This page lost its connection";
+    $("robot-how").textContent = "Is VS Code still open? Reload this page once it is.";
+  }
+}
+
+async function send() {
+  $("send").disabled = true;
+  await fetch("/api/deploy", { method: "POST" });
+  refresh();
+}
+
+async function connectWifi() {
+  const msg = $("wifi-msg");
+  msg.textContent = "Connecting…";
+  const r = await (await fetch("/api/connect-wifi", { method: "POST" })).json();
+  msg.textContent = r.ok ? "Connected!" : "Couldn't connect. Is this computer on the robot's Wi-Fi?";
+  refresh();
+}
+
+$("send").onclick = send;
+refresh();
+setInterval(refresh, 1500);
+</script>
+</body>
+</html>

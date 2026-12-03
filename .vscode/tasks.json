@@ -39,6 +39,13 @@
       "problemMatcher": []
     },
     {
+      "label": "Open the send-code page",
+      "detail": "Start the \"Send code to the robot\" page if it isn't running, at http://localhost:8770",
+      "type": "shell",
+      "command": "(setsid nohup java scripts/deploy-page/DeployPage.java > /tmp/deploy-page.log 2>&1 < /dev/null &) ; sleep 4; cat /tmp/deploy-page.log",
+      "problemMatcher": []
+    },
+    {
       "label": "Deploy to robot (USB)",
       "detail": "Build, install on the Control Hub plugged into this computer by USB, and start it",
       "type": "shell",

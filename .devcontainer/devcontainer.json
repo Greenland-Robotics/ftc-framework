@@ -24,10 +24,16 @@
 
   // The behavior tree visualizer (examples/general/visualizer) serves its web page on this port.
   // VS Code forwards it, so http://localhost:8765 works in the browser on your computer.
-  "forwardPorts": [8765],
+  // The "Send code to the robot" page (scripts/deploy-page) runs on 8770 from when the container
+  // starts, and opens in the browser the first time.
+  "forwardPorts": [8770, 8765],
   "portsAttributes": {
+    "8770": { "label": "Send code to the robot", "onAutoForward": "openBrowserOnce" },
     "8765": { "label": "Examples (behavior tree visualizer)", "onAutoForward": "openBrowserOnce" }
   },
+
+  // Start the "Send code to the robot" page in the background every time the container starts
+  "postStartCommand": "setsid nohup java scripts/deploy-page/DeployPage.java > /tmp/deploy-page.log 2>&1 < /dev/null &",
 
   // Download dependencies and generate the Java project VS Code loads (gradle/vscode.gradle).
   // As an onCreateCommand it finishes before VS Code starts its Java extension, which would
