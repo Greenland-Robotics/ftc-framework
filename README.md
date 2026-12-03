@@ -18,6 +18,7 @@ ftc-framework/
 ├── scripts/             ← bootstrap.sh: installs and runs the dev container tooling
 ├── open-workspace       ← Opens VS Code inside the dev container
 ├── .devcontainer/       ← The dev container (Java, Android SDK, adb)
+├── .claude/skills/      ← Team notes for Claude Code (see below)
 └── build files          ← Gradle build (rarely edited)
 ```
 
@@ -31,6 +32,7 @@ ftc-framework/
 | [`docs/`](docs/setup.md) | Setup guide and licenses | Never |
 | `FtcRobotController/` | The FTC Robot Controller app shell | Never |
 | `open-workspace`, [`scripts/`](scripts/bootstrap.sh), [`.devcontainer/`](.devcontainer/) | The dev container and the scripts that set it up. See [setup option A](docs/setup.md#a-vs-code-dev-container-recommended) | Rarely |
+| [`.claude/skills/`](.claude/skills/greenland-ftc/SKILL.md) | The `greenland-ftc` skill: how the team changes, tests and ships code, for [Claude Code](#using-claude-code) | When the process changes |
 
 Each folder's README explains what's inside and documents its classes.
 
@@ -77,6 +79,16 @@ robot ──► pedro ──► sdk ──► framework
 | `sdk` | `sdk.parts`, `sdk.teleop`, `sdk.auto`, `sdk.vision`, `sdk.hardware`, `sdk.ftc` | `import sdk.parts.Lift;` `import sdk.ftc.Hardware;` |
 | `pedro` | `pedro` | `import pedro.Drive;` |
 | `robot` | `robot`, `robot.control`, `robot.opmode`, `robot.subsystems` | `import robot.control.AutoBase;` |
+
+## Using Claude Code
+
+This repo comes with a [Claude Code](https://claude.com/claude-code) skill, [`greenland-ftc`](.claude/skills/greenland-ftc/SKILL.md). It tells Claude how the team's repos fit together, whether a change belongs in the template and every robot or in this robot only, how to test it, and how to open the pull requests. It's also a good read for mentors.
+
+To use it, open Claude Code in this repo's folder (in a terminal, `cd` into the repo and run `claude`; or open the folder in the Claude desktop app's Code tab or the VS Code extension). Then either:
+- **Just ask.** Describe the change, for example *"add a second intake servo"* or *"should the new climber go in the template?"*. Claude loads the skill on its own when the task is about this code.
+- **Or load it yourself** by typing `/greenland-ftc` first, then your request.
+
+To check it's there, type `/` and look for `greenland-ftc` in the list. If the skill is out of date, change [`SKILL.md`](.claude/skills/greenland-ftc/SKILL.md) with a pull request, and make the same change in every robot repo.
 
 ## Questions?
 - Each module's README documents its classes with purpose, usage and examples.
