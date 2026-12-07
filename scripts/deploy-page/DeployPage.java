@@ -11,7 +11,7 @@ import java.net.HttpURLConnection;
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.net.Socket;
-import java.net.URL;
+import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -94,7 +94,7 @@ public class DeployPage {
     /** Whether the page already running on this port sends this folder's code. */
     static boolean isThisProject(int port) {
         try {
-            HttpURLConnection c = (HttpURLConnection) new URL("http://127.0.0.1:" + port + "/api/project").openConnection();
+            HttpURLConnection c = (HttpURLConnection) URI.create("http://127.0.0.1:" + port + "/api/project").toURL().openConnection();
             c.setConnectTimeout(1000);
             c.setReadTimeout(2000);
             return c.getResponseCode() == 200
