@@ -372,6 +372,8 @@ public class Twin {
             Matcher robot = Pattern.compile("\"phase\":\"teleop\".*?\"robot\":\\[([-\\d.]+),([-\\d.]+),([-\\d.]+)]").matcher(lastState);
             if (robot.find()) {
                 toApp("place " + robot.group(1) + " " + robot.group(2) + " " + Math.toDegrees(Double.parseDouble(robot.group(3))));
+                Matcher knew = Pattern.compile("\"thinks\":\\[([-\\d.E]+),([-\\d.E]+),([-\\d.E]+)],\"told\":(true|false)").matcher(lastState);
+                if (knew.find()) toApp("resume " + knew.group(1) + " " + knew.group(2) + " " + knew.group(3) + " " + knew.group(4));
             }
             toApp("init " + wanted);
             if (wantedStart) toApp("start");

@@ -36,6 +36,8 @@ import com.qualcomm.robotcore.robocol.TelemetryMessage;
 import org.firstinspires.ftc.robotcore.internal.opmode.OpModeServices;
 import org.firstinspires.ftc.robotcore.internal.system.AppUtil;
 
+import sdk.auto.PoseMemory;
+
 /**
  * The twin's Robot Controller app: runs the team's OpModes against the pretend robot. Twin.java
  * starts it, and starts it again every time the code changes, like installing the app on the
@@ -205,6 +207,7 @@ public final class RobotApp {
             return;
         }
         resetDevices();
+        if (world.pinpoint != null) world.pinpoint.init();
         poseWritesSeen = world.pinpoint == null ? 0 : world.pinpoint.poseWrites();
         runningName = name;
         runningIsAuto = type.isAnnotationPresent(Autonomous.class);
@@ -331,10 +334,20 @@ public final class RobotApp {
                     world.held.clear();
                     world.score.clear();
                     game.reset(world);
+                    // A new match: the code forgets where the last one ended
+                    PoseMemory.clear();
+                    if (world.pinpoint != null) world.pinpoint.switchOn();
                 }
+                break;
+            case "resume":
+                // After a reload, TeleOp goes on knowing which way "forward" is
+                double[] knew = Arrays.stream(words).limit(3).mapToDouble(Double::parseDouble).toArray();
+                PoseMemory.save(knew[0], knew[1], knew[2]);
+                if (world.pinpoint != null) world.pinpoint.resume(knew[0], knew[1], knew[2], words[3].equals("true"));
                 break;
             case "place":
                 synchronized (world) {
+                    if (world.pinpoint != null) world.pinpoint.carried(Math.toRadians(Double.parseDouble(words[2])) - world.robot.heading);
                     world.placeRobot(Double.parseDouble(words[0]), Double.parseDouble(words[1]), Double.parseDouble(words[2]));
                 }
                 break;
@@ -457,6 +470,7 @@ public final class RobotApp {
         if (world.pinpoint != null) {
             double[] pose = world.pinpoint.pose();
             state.put("thinks", Arrays.asList(pose[0], pose[1], pose[2]));
+            state.put("told", world.pinpoint.told());
         }
         List<Object> motors = new ArrayList<>();
         for (MotorSim motor : world.motors.values()) {

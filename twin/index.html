@@ -98,6 +98,7 @@
         <label><input type="checkbox" id="ghost" checked> Show where the code thinks it is</label>
         <label><input type="checkbox" id="snap" checked> Put the robot where the Auto starts</label>
       </div>
+      <div class="under" id="untold" hidden>Nobody told the code where the robot is, so it counts from (0, 0). That's normal for a TeleOp with no Auto before it.</div>
       <div class="under"><span>Drag the robot to move it. Scroll on it, or Shift-drag, to turn it.</span><span class="space"></span><span id="where"></span></div>
     </div>
     <div class="card">
@@ -345,6 +346,7 @@ function show() {
   rows($('sensors'), state.sensors, s => sensorControl(s), () => {});
   state.rumble.forEach((r, i) => pads[i].box.classList.toggle('rumble', r));
   $('where').textContent = `x ${state.robot[0].toFixed(1)}  y ${state.robot[1].toFixed(1)}  heading ${degrees(state.robot[2])}°  ${state.speed.toFixed(0)} in/s`;
+  $('untold').hidden = !state.thinks || state.told || state.phase === 'stopped';
   draw();
 }
 const degrees = r => { const d = Math.round(r * 180 / Math.PI) % 360; return d > 180 ? d - 360 : d <= -180 ? d + 360 : d; };
@@ -398,7 +400,7 @@ function draw() {
     else over.push(a);
   }
   for (const [x, y, z, r, c] of state.pieces) if (z <= 0) disc(x, y, r, c, 'rgba(0,0,0,.5)');
-  if ($('ghost').checked && state.thinks && state.phase !== 'stopped') {
+  if ($('ghost').checked && state.thinks && state.told && state.phase !== 'stopped') {
     const [a, b] = [state.thinks, state.robot];
     if (Math.hypot(a[0] - b[0], a[1] - b[1]) > 1 || Math.abs(Math.sin((a[2] - b[2]) / 2)) > 0.03) {
       const ghost = robotShape(a); g.setLineDash([12, 8]); paint('rgba(255,255,255,.08)', '#fff', 3); g.setLineDash([]);

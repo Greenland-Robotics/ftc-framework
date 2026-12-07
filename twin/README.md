@@ -22,7 +22,7 @@ Press **Try my code** on the home page (http://localhost:8800 in the dev contain
 
 If your code has a mistake, the page shows the file and the line, and keeps running the last version that worked.
 
-The dashed outline is where your code *thinks* the robot is. Far from the real one? The odometry or the starting pose is off.
+The dashed outline is where your code *thinks* the robot is. Far from the real one? The odometry or the starting pose is off, or you dragged the robot (the code can't see that). There's no outline in a TeleOp with no Auto before it: nobody told the code where the robot started, so it counts from (0, 0).
 
 ## Is it the same as the real robot?
 

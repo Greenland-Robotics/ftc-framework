@@ -42,6 +42,11 @@ final class Pinpoint {
     private double yTicks;
     private double calibrating;
     private int poseWrites;
+    // Whether the code was told where on the field the robot is (by an Auto, say), or just counts from (0, 0)
+    private boolean told;
+    private double[] beforeWrite = {0, 0};
+    private double[] atInit = {0, 0};
+    private boolean toldAtInit;
 
     Pinpoint(Settings settings, FakeHub hub) {
         this.hub = hub;
@@ -98,6 +103,39 @@ final class Pinpoint {
     /** Where the code thinks the robot is: inches and radians. */
     synchronized double[] pose() {
         return new double[] {x / MM, y / MM, heading};
+    }
+
+    /** The robot was just switched on. */
+    synchronized void switchOn() {
+        x = y = heading = xTicks = yTicks = vx = vy = omega = 0;
+        told = false;
+    }
+
+    /** Someone picked the robot up and turned it: the gyro feels that, but the pods don't roll. */
+    synchronized void carried(double turn) {
+        heading += Math.atan2(Math.sin(turn), Math.cos(turn)) * yawScalar;
+    }
+
+    /** An OpMode is about to start. Its code sets (0, 0) first, and then maybe where the last one ended. */
+    synchronized void init() {
+        atInit = new double[] {x, y};
+        toldAtInit = told;
+    }
+
+    /** What the last app knew, after a reload. */
+    synchronized void resume(double xInches, double yInches, double heading, boolean told) {
+        x = xInches * MM;
+        y = yInches * MM;
+        this.heading = heading;
+        this.told = told;
+    }
+
+    synchronized boolean told() {
+        return told;
+    }
+
+    private boolean isNear(double[] place) {
+        return Math.hypot(x - place[0], y - place[1]) < MM;
     }
 
     /** Goes up every time the code tells the Pinpoint where the robot is. */
@@ -157,11 +195,16 @@ final class Pinpoint {
                     if ((control & 16) != 0) xDirection = -1;
                     if ((control & 32) != 0) xDirection = 1;
                     break;
-                case 8: x = in.getFloat(); break;
+                case 8:
+                    beforeWrite = new double[] {x, y};
+                    x = in.getFloat();
+                    break;
                 case 9: y = in.getFloat(); break;
                 case 10:
                     heading = in.getFloat();
                     poseWrites++;
+                    if (isNear(beforeWrite)) break;         // Only the heading changed
+                    told = isNear(atInit) ? toldAtInit : x != 0 || y != 0;
                     break;
                 case 14: ticksPerMm = in.getFloat(); break;
                 case 15: setForwardPodY = in.getFloat(); break;
