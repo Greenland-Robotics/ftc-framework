@@ -61,3 +61,26 @@ jobs:
           javac -d build/examples $(find framework/src examples/general -name '*.java') \
             $(find sdk/src -name '*.java' -not -path 'sdk/src/sdk/ftc/*')
           java -cp build/examples BehaviorBasics --console
+
+  # The "Send code to the robot" page, run the way Android Studio on Windows does. Only in the
+  # template: the robots get the same files from it, and Windows minutes cost double in private repos.
+  send-code-page-windows:
+    if: github.repository == 'Greenland-Robotics/ftc-framework'
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: folder with spaces
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Send code from the page to a pretend Control Hub
+        shell: pwsh
+        working-directory: folder with spaces
+        run: ./scripts/deploy-page/test-windows.ps1

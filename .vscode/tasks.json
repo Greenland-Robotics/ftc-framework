@@ -42,7 +42,8 @@
       "label": "Open the send-code page",
       "detail": "Start the \"Send code to the robot\" page if it isn't running, at http://localhost:8770",
       "type": "shell",
-      "command": "(setsid nohup java scripts/deploy-page/DeployPage.java > /tmp/deploy-page.log 2>&1 < /dev/null &) ; sleep 4; cat /tmp/deploy-page.log",
+      "command": "if [ -f /.dockerenv ]; then (setsid nohup java scripts/deploy-page/DeployPage.java > /tmp/deploy-page.log 2>&1 < /dev/null &) ; sleep 4; cat /tmp/deploy-page.log; else ./gradlew :robot:deployPage; fi",
+      "windows": { "command": ".\\gradlew.bat :robot:deployPage" },
       "problemMatcher": []
     },
     {
