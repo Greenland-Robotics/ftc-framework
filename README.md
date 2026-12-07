@@ -16,17 +16,21 @@ Pick **one**. You only do this once.
 
 ### VS Code on a Mac
 
-Run these in Terminal. The second one installs everything that's missing (it asks first) and opens VS Code.
+Run all of these in the Mac's own **Terminal** app, not in VS Code. The second one installs everything that's missing (it asks first) and opens VS Code.
 ```bash
 git clone <your repository URL> ~/src/my-robot
 ```
 ```bash
 cd ~/src/my-robot && ./open-workspace
 ```
-Then install the tool that sends code over a USB cable:
+Then go back to the **Terminal** app and install `adb`, the tool that sends code over a USB cable. It has to be on the Mac itself, because the dev container (VS Code's terminal) can't see USB.
 ```bash
 brew install --cask android-platform-tools
 ```
+```bash
+adb devices
+```
+If it says `brew: command not found`, run the commands Homebrew printed under "Next steps" when it was installed, then try again.
 
 ### VS Code on Windows
 
@@ -39,8 +43,8 @@ brew install --cask android-platform-tools
 1. Turn the robot on and plug a USB cable from your computer into the Control Hub's **USB-C port**.
 2. Open the **Send code to the robot** page:
    - **Android Studio:** in the drop-down next to the green ▶ at the top, pick **Send code page** and press ▶. Leave it running while you work; press the red ■ when you're done.
-   - **VS Code on a Mac:** run `./open-workspace`, then go to **http://localhost:8770**.
-   - **VS Code on Windows:** run `adb devices` in a Windows terminal, reopen the project in its container, then go to **http://localhost:8770**.
+   - **VS Code on a Mac:** in the **Terminal** app, go to the project's folder and run `./open-workspace`, then go to **http://localhost:8770**.
+   - **VS Code on Windows:** run `adb devices` in **Windows PowerShell** (not VS Code's terminal), reopen the project in its container, then go to **http://localhost:8770**.
 3. Press **Send my code to the robot**.
 4. On the Driver Station, pick your OpMode, press **INIT**, then **▶**.
 
