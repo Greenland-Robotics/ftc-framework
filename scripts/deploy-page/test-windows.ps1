@@ -3,13 +3,16 @@
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path "$PSScriptRoot\..\..").Path
 Set-Location $root
-$log = "$env:TEMP\deploy-page-test.log"
+$PSDefaultParameterValues['Invoke-RestMethod:TimeoutSec'] = 60
 
 function Start-Page {
+    # A new log each time: the browser can keep the last one open
+    $script:log = "$env:TEMP\deploy-page-$(Get-Random).log"
     Start-Process cmd -ArgumentList '/c', ".\gradlew.bat --console=plain :robot:deployPage > `"$log`" 2>&1" -WindowStyle Hidden | Out-Null
 }
 function Wait-Page($port) {
-    for ($i = 0; $i -lt 300; $i++) {
+    $end = (Get-Date).AddMinutes(5)
+    while ((Get-Date) -lt $end) {
         try { return Invoke-RestMethod "http://localhost:$port/api/status" } catch { Start-Sleep 1 }
     }
     Get-Content $log
@@ -17,7 +20,8 @@ function Wait-Page($port) {
 }
 function Send-Code($port) {
     Invoke-RestMethod "http://localhost:$port/api/deploy" -Method Post | Out-Null
-    for ($i = 0; $i -lt 900; $i++) {
+    $end = (Get-Date).AddMinutes(10)
+    while ((Get-Date) -lt $end) {
         $job = (Invoke-RestMethod "http://localhost:$port/api/status").job
         if ($job.state -ne 'running') { return $job }
         Start-Sleep 1
@@ -65,8 +69,10 @@ try { $job = Send-Code 8770 } finally { Remove-Item $bad }
 Check ($job.state -eq 'failed' -and "$($job.details)" -match '^robot/src/robot/Mistake\.java:2: error') "shows a mistake's file and line: $($job.details)"
 
 # 3. Pressing Run again finds the page that's already running
-.\gradlew.bat --console=plain :robot:deployPage | Tee-Object -Variable again
-Check ("$again" -match 'Already running: http://localhost:8770') 'a second run opens the same page'
+Start-Page
+$end = (Get-Date).AddMinutes(2)
+do { Start-Sleep 2; $again = Get-Content $log -Raw } until ($again -match 'BUILD \w+' -or (Get-Date) -gt $end)
+Check ($again -match 'Already running: http://localhost:8770' -and $again -match 'BUILD SUCCESSFUL') "a second run opens the same page: $again"
 Get-NetTCPConnection -LocalPort 8770 -State Listen | ForEach-Object { Stop-Process -Id $_.OwningProcess -Force }
 Write-Host 'All passed'
 exit 0

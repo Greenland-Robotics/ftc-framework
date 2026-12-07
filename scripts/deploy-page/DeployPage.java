@@ -106,8 +106,14 @@ public class DeployPage {
 
     static void openBrowser(String url) {
         String os = System.getProperty("os.name");
-        run(WINDOWS ? List.of("rundll32", "url.dll,FileProtocolHandler", url)
-                : List.of(os.startsWith("Mac") ? "open" : "xdg-open", url), 5);
+        List<String> cmd = WINDOWS ? List.of("rundll32", "url.dll,FileProtocolHandler", url)
+                : List.of(os.startsWith("Mac") ? "open" : "xdg-open", url);
+        try {
+            // Not run(): the browser would keep the output open, and this would wait until it closes
+            new ProcessBuilder(cmd).redirectErrorStream(true).redirectOutput(ProcessBuilder.Redirect.DISCARD).start();
+        } catch (IOException e) {
+            System.out.println("Open " + url + " in your browser.");
+        }
     }
 
     // ---- Web requests ----
