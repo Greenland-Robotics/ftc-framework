@@ -1,0 +1,24 @@
+/**
+ * deploy-page.gradle
+ *
+ * Opens the "Send code to the robot" page without the dev container, on Windows, macOS or Linux:
+ *
+ *      ./gradlew :robot:deployPage
+ *
+ * Android Studio's "Send code page" run configuration runs this. It keeps running until you press
+ * Stop. In the dev container the page starts by itself (.devcontainer/devcontainer.json).
+ */
+tasks.register('deployPage', Exec) {
+    group = 'application'
+    description = 'Opens the "Send code to the robot" page in the browser.'
+    workingDir = rootProject.projectDir
+
+    // Android Studio comes with Java and adb but doesn't put them on the PATH, so use the Java
+    // that runs Gradle, and the adb in the Android SDK (or DEPLOY_ADB, if it's set)
+    def javaHome = System.getProperty('java.home')
+    environment 'JAVA_HOME', javaHome
+    doFirst {
+        environment 'DEPLOY_ADB', System.getenv('DEPLOY_ADB') ?: android.adbExecutable.path
+    }
+    commandLine "$javaHome/bin/java", 'scripts/deploy-page/DeployPage.java'
+}

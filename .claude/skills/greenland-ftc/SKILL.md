@@ -54,7 +54,9 @@ robot ──► pedro ──► sdk ──► framework
 | `examples/` | | Copy-from examples, past seasons and the hive game simulator. Never built into the app, but compiled by CI. |
 | `scripts/`, `.devcontainer/`, `.vscode/`, `open-workspace` | | Dev container, deploy script and page, VS Code tasks. |
 
-Each module's README documents its classes. Rules the code follows:
+Each module's README documents its classes. **The root README is different in each repo:** a robot's is about that robot (sending code, buttons, configuration names, the game), and general docs live in the template's. "Set up your computer" (one section per environment) always comes first, then "Send code to the robot". Both are nearly the same in every repo, so change them everywhere. Update a robot's README when its buttons or hardware change.
+
+Rules the code follows:
 - **No `while` loops or `sleep()` in behaviors or `runLoop()`.** The base classes run the loop; use `delay`, `waitUntil` and behaviors.
 - **OpModes carry `///@author <name>`** above `@TeleOp` / `@Autonomous`.
 - **Gamepads:** `driver` is gamepad 1 and drives (built into `TeleOpBase`); `operator` is gamepad 2. Sticks read positive when pushed up.
@@ -132,7 +134,7 @@ It prints `#### ALL STEPS PASSED for <repo>`. Run it in the background; it takes
 
 ## Deploying to a Control Hub
 
-- **The "Send code to the robot" page** (students use this): it starts with the dev container at http://localhost:8770. It finds the hub over USB or Wi-Fi, and one button builds, installs and starts the app. The code is in `scripts/deploy-page/DeployPage.java` and `index.html`.
+- **The "Send code to the robot" page** (students use this): it starts with the dev container at http://localhost:8770. In Android Studio (Windows or Mac), the **Send code page** run configuration starts it through `:robot:deployPage` (`gradle/deploy-page.gradle`), with Android Studio's own Java and `adb`; a second project's page moves to the next port. `scripts/deploy-page/test-windows.ps1` tests it on a Windows runner in the template's CI, with a pretend hub. Check the dev container too when you change the page. It finds the hub over USB or Wi-Fi, and one button builds, installs and starts the app. The code is in `scripts/deploy-page/DeployPage.java` and `index.html`.
 - **USB:** the container can't see USB. It uses the Mac's `adb` server at `host.docker.internal:5037`, which works even though that server only listens on the Mac's loopback. One-time setup: `brew install --cask android-platform-tools`, and after a restart, `adb devices` (or `./open-workspace`, which starts it). Script: `scripts/deploy-usb.sh [--check]`.
 - **Wi-Fi:** join the hub's network, then `adb connect 192.168.43.1:5555`. *offline* or *failed to connect* almost always means the Mac fell back to another Wi-Fi network. A phone hotspot over a USB cable keeps internet while Wi-Fi stays on the hub.
 

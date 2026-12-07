@@ -4,6 +4,55 @@ A template for FIRST Tech Challenge robots. Build Autos and TeleOps as **behavio
 
 Works with **Android Studio** and **VS Code**, including a dev container that needs no Java or Android SDK on your computer: just run `./open-workspace`.
 
+## Set up your computer
+
+Pick **one**. You only do this once.
+
+### Android Studio (Windows or Mac)
+
+1. Install [Android Studio](https://developer.android.com/studio) and [Git](https://git-scm.com/downloads).
+2. In Android Studio, choose **File → New → Project from Version Control** (**Clone Repository** on the welcome screen) and paste your repository's address (the green **Code** button on GitHub). Sign in to GitHub if it asks.
+3. Wait for the bar at the bottom to finish. The first time takes several minutes and needs internet.
+
+### VS Code on a Mac
+
+Run these in Terminal. The second one installs everything that's missing (it asks first) and opens VS Code.
+```bash
+git clone <your repository URL> ~/src/my-robot
+```
+```bash
+cd ~/src/my-robot && ./open-workspace
+```
+Then install the tool that sends code over a USB cable:
+```bash
+brew install --cask android-platform-tools
+```
+
+### VS Code on Windows
+
+1. Install [Git](https://git-scm.com/downloads), [Docker Desktop](https://docs.docker.com/get-docker/), [VS Code](https://code.visualstudio.com) with its **Dev Containers** extension, and [platform-tools](https://developer.android.com/tools/releases/platform-tools) (unzip it and add its folder to your `PATH`).
+2. In VS Code, press `Ctrl+Shift+P`, choose **Git: Clone**, paste the same address as above, and open the folder.
+3. Press `Ctrl+Shift+P` again and choose **Dev Containers: Reopen in Container**. The first time takes several minutes.
+
+## Send code to the robot
+
+1. Turn the robot on and plug a USB cable from your computer into the Control Hub's **USB-C port**.
+2. Open the **Send code to the robot** page:
+   - **Android Studio:** in the drop-down next to the green ▶ at the top, pick **Send code page** and press ▶. Leave it running while you work; press the red ■ when you're done.
+   - **VS Code on a Mac:** run `./open-workspace`, then go to **http://localhost:8770**.
+   - **VS Code on Windows:** run `adb devices` in a Windows terminal, reopen the project in its container, then go to **http://localhost:8770**.
+3. Press **Send my code to the robot**.
+4. On the Driver Station, pick your OpMode, press **INIT**, then **▶**.
+
+| If you see... | Do this |
+|---|---|
+| **Can't find** the robot | Follow the steps on the page. Often it's a charge-only cable: try another. |
+| **Your code has a mistake in it** | Fix the file and line it shows, then send again. |
+| No page | Android Studio: run **Send code page** again. VS Code: **Terminal → Run Task… → Open the send-code page**. |
+| The wrong robot's name at the top | That page belongs to another project. Close it, and open the page from this one. |
+
+No cable? Join the robot's Wi-Fi and press **Connect over Wi-Fi** on the page. More help is in the [setup guide](docs/setup.md).
+
 ## Repository map
 
 ```
@@ -40,7 +89,7 @@ Each folder's README explains what's inside and documents its classes.
 
 | I want to... | Go to |
 |--------------|-------|
-| Set up my computer and deploy to the robot | [`docs/setup.md`](docs/setup.md). In the dev container, the **Send code to the robot** page (http://localhost:8770) deploys with one button |
+| Set up my computer and deploy to the robot | [Send code to the robot](#send-code-to-the-robot), in Android Studio or VS Code. Details: [`docs/setup.md`](docs/setup.md) |
 | Write an Auto or TeleOp | Copy a boilerplate from [`examples/ftc/`](examples/ftc/) into [`robot/src/robot/opmode/`](robot/src/robot/opmode/) |
 | Add a mechanism (motors, servos, sensors) | An [sdk part](sdk/README.md#parts) (`Lift`, `Arm`, `Roller`, `ServoPart`, `Flywheel`) registered in [`Robot.java`](robot/src/robot/Robot.java), or your own subsystem in [`robot/src/robot/subsystems/`](robot/src/robot/subsystems/) |
 | Tune a lift, arm or flywheel | The **Tune mechanisms** OpMode: [Tuning](sdk/README.md#tuning). No robot? `./gradlew :examples:tune` |
@@ -55,10 +104,11 @@ Each folder's README explains what's inside and documents its classes.
 | Add a library | `build.dependencies.gradle` |
 
 ## Quick start
-1. Click **Use this template** on GitHub to create your team's repository and clone it. On a Mac, run `./open-workspace` to get a ready-to-go VS Code; otherwise follow [`docs/setup.md`](docs/setup.md).
+1. Click **Use this template** on GitHub to create your team's repository, then [set up your computer](#set-up-your-computer).
 2. Set your drive motor names and odometry in [`Constants.java`](pedro/src/pedro/Constants.java), deploy, and run the **Pedro Pathing tuning** OpMode.
 3. Add each mechanism to [`Robot.java`](robot/src/robot/Robot.java): usually one line with an [sdk part](sdk/README.md#parts), e.g. `lift = register(new Lift(hw.motor("lift")).limits(0, 3000));`.
 4. Copy `BoilerplateAuto.java` / `BoilerplateTeleOp.java` from [`examples/ftc/`](examples/ftc/) into `robot/src/robot/opmode/` and build your behavior trees. See the [robot guide](robot/README.md).
+5. Rewrite your repository's README for your robot: keep [Set up your computer](#set-up-your-computer) first, then [Send code to the robot](#send-code-to-the-robot), and add its game, buttons and configuration names. General docs stay here in the framework.
 
 **No robot yet?** Right after cloning, run the hive game simulator: play a match of this season's game (watch the Auto, then drive the TeleOp with the keyboard) and watch the behavior tree react live. In a terminal, run `./gradlew :examples:hive` and open http://localhost:8765, or see [how to run it from VS Code or Android Studio](docs/setup.md#try-it-without-a-robot-the-hive-game).
 

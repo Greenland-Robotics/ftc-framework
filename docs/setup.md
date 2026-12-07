@@ -70,7 +70,9 @@ If `adb connect` fails, or `Deploy to robot` says the device is *offline*, your 
 ## B. Android Studio
 1. Open Android Studio and go to **File** → **New** → **Project from Version Control**. Paste in the URL and continue.
 2. It may take a few minutes to sync and build. You are ready when the left-hand panel shows `robot`, `framework`, `pedro`, `FtcRobotController` and `Gradle Scripts`.
-3. Plug in or connect to your Control Hub and press the green **Run** button to deploy.
+3. Plug in your Control Hub, pick **Send code page** in the drop-down next to the green ▶, and press ▶. The **Send code to the robot** page opens in your browser, and one button deploys. Press ■ to stop it.
+
+It works on Windows and macOS with nothing else installed: it uses Android Studio's own Java and `adb`. If another project's page is already open, this one gets the next address (http://localhost:8771), so check the robot's name at the top. You can also pick **robot** in the drop-down and press ▶ to deploy without the page.
 
 To see how behavior trees run without a robot, pick the **Examples** run configuration instead (every laptop example in one page, picked from a drop-down) (see [`examples/`](../examples/README.md#running-the-behavior-tree-visualizer)), or **Hive game** to [drive a simulated robot](#try-it-without-a-robot-the-hive-game).
 
@@ -131,7 +133,7 @@ All under **Terminal** → **Run Task…**, in or out of the container:
 | **Build** (`Ctrl/Cmd+Shift+B`) | Compiles the Robot Controller app |
 | **Connect to Control Hub (Wi-Fi)** | Connects `adb` to a Control Hub whose Wi-Fi network you have joined (not needed over USB) |
 | **Deploy to robot** | Installs the app on the connected Control Hub/phone and starts it |
-| **Open the send-code page** | Starts the "Send code to the robot" page at http://localhost:8770 if it isn't running (it normally starts with the dev container) |
+| **Open the send-code page** | Opens the "Send code to the robot" page at http://localhost:8770 if it isn't running. In the dev container it starts by itself |
 | **Deploy to robot (USB)** | From the dev container: builds, installs through your computer's `adb` on the Control Hub plugged in by USB, and starts it (see [deploying from the container](#deploying-from-the-container)) |
 | **Test framework** | Runs the behavior tree and sdk unit tests (no robot needed) |
 | **Run examples** | Every laptop example (behavior tree basics, hive game, tuning demo) in one page at http://localhost:8765, picked from a drop-down (see [`examples/`](../examples/README.md#running-the-behavior-tree-visualizer)) |

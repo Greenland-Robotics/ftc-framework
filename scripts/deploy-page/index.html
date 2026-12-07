@@ -125,11 +125,19 @@ const HELP = {
       <li>Join the robot's Wi-Fi network on this computer.</li>
       <li>Press <button class="small" id="wifi">Connect over Wi-Fi</button> <span id="wifi-msg"></span></li>
     </ol>`,
+  "no-adb": `
+    <h3>A mentor needs to set this up once</h3>
+    <ol>
+      <li>In Android Studio, open <b>Tools → SDK Manager → SDK Tools</b>.</li>
+      <li>Tick <b>Android SDK Platform-Tools</b> and press OK.</li>
+      <li>Stop this page in Android Studio and run it again.</li>
+    </ol>`,
   "no-computer-adb": `
     <h3>A mentor needs to set this up once</h3>
     <ol>
       <li>On this computer (not in VS Code), install platform-tools:
-        <code>brew install --cask android-platform-tools</code></li>
+        <code>brew install --cask android-platform-tools</code> on a Mac, or
+        <a href="https://developer.android.com/tools/releases/platform-tools" target="_blank" rel="noopener">download it</a> on Windows.</li>
       <li>Then run <code>adb devices</code> in a terminal on this computer.</li>
     </ol>`,
   unauthorized: `
@@ -218,7 +226,7 @@ async function refresh() {
   } catch (e) {
     $("light").className = "light bad";
     $("robot-title").textContent = "This page lost its connection";
-    $("robot-how").textContent = "Is VS Code still open? Reload this page once it is.";
+    $("robot-how").textContent = "In VS Code, open the project again. In Android Studio, run Send code page again.";
   }
 }
 
