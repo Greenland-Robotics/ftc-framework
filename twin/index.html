@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Digital twin</title>
+<style>
+  :root {
+    --main: #1f6feb; --accent: #f2b705;
+    --bg: #f4f6f8; --card: #ffffff; --text: #1d2430; --muted: #5d6878; --line: #dfe4ea; --field: #6f757d; --seam: #5d636b;
+    --go: #1f8a4c; --bad: #c0392b; --bad-bg: #fbeceb; --wait-bg: #fdf4e3; --wait: #8a5a10; --code-bg: #f0f2f5;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #12161c; --card: #1b2028; --text: #e8ecf1; --muted: #9aa5b4; --line: #2c3440; --field: #4a4f57; --seam: #3b4047;
+      --go: #2fa866; --bad: #f07167; --bad-bg: #3a1c1a; --wait-bg: #33281a; --wait: #e0a64a; --code-bg: #10141a;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  header { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; padding: 10px 16px; border-bottom: 4px solid var(--accent); background: var(--card); }
+  h1 { font-size: 22px; margin: 0; }
+  h2 { font-size: 13px; margin: 0 0 8px; color: var(--muted); }
+  .status { display: flex; align-items: center; gap: 8px; color: var(--muted); }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--muted); flex: none; }
+  .dot.ready { background: var(--go); } .dot.building { background: var(--accent); } .dot.mistake, .dot.problem, .dot.lost { background: var(--bad); }
+  .space { flex: 1; }
+  main { display: grid; grid-template-columns: minmax(320px, 1fr) minmax(300px, 400px); gap: 14px; padding: 14px 16px; max-width: 1500px; margin: 0 auto; }
+  @media (max-width: 760px) { main { grid-template-columns: minmax(0, 1fr); } }
+  main > div { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; min-width: 0; }
+  button, select { font: inherit; color: var(--text); background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 7px 12px; min-height: 38px; cursor: pointer; }
+  button:hover:not(:disabled) { border-color: var(--main); } button:disabled { opacity: .45; cursor: default; }
+  button:focus-visible, select:focus-visible, canvas:focus-visible { outline: 3px solid var(--main); outline-offset: 1px; }
+  .station { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .station select { flex: 1 1 220px; min-width: 0; font-weight: 600; }
+  .big { font-weight: 700; min-width: 84px; }
+  #go { background: var(--go); border-color: var(--go); color: #fff; } #go.stop { background: #c0392b; border-color: #c0392b; }
+  .clock { font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; min-width: 62px; text-align: right; }
+  canvas { display: block; width: 100%; max-height: 78vh; object-fit: contain; border-radius: 8px; touch-action: none; }
+  .under { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin-top: 10px; color: var(--muted); font-size: 14px; }
+  .under label { display: flex; gap: 6px; align-items: center; }
+  .notice { border-radius: 10px; padding: 10px 14px; margin: 14px 16px 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .notice.bad { background: var(--bad-bg); border: 1px solid var(--bad); } .notice.wait { background: var(--wait-bg); border: 1px solid var(--wait); }
+  .notice b { display: block; } .notice code { background: var(--code-bg); padding: 1px 5px; border-radius: 4px; }
+  .mistake { margin-top: 8px; } .mistake code { display: inline-block; max-width: 100%; }
+  pre { margin: 0; font: 13px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+  #telemetry { min-height: 120px; } #happened { max-height: 170px; overflow: auto; } #log { max-height: 240px; overflow: auto; }
+  .device { display: grid; grid-template-columns: 84px 1fr 92px; gap: 8px; align-items: center; padding: 3px 0; font-size: 14px; }
+  .device .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .device .value { text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); font-size: 13px; }
+  .bar { position: relative; height: 12px; border-radius: 6px; background: var(--code-bg); border: 1px solid var(--line); overflow: hidden; }
+  .bar i { position: absolute; top: 0; bottom: 0; background: var(--main); }
+  .bar u { position: absolute; top: 0; bottom: 0; width: 1px; left: 50%; background: var(--muted); }
+  .servos { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; text-align: center; font-size: 13px; }
+  .servos svg { width: 78px; height: 48px; }
+  #score { display: flex; flex-wrap: wrap; gap: 4px 18px; } #score b { font-variant-numeric: tabular-nums; }
+  .pads { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; } @media (max-width: 980px) { .pads { grid-template-columns: minmax(0, 1fr); } }
+  .pad { border: 2px solid var(--line); border-radius: 12px; padding: 8px; } .pad.keys { border-color: var(--main); }
+  .pad.rumble { animation: shake .08s infinite alternate; border-color: var(--accent); } @keyframes shake { from { transform: translateX(-2px); } to { transform: translateX(2px); } }
+  @media (prefers-reduced-motion: reduce) { .pad.rumble { animation: none; } }
+  .pad h3 { display: flex; justify-content: space-between; gap: 8px; font-size: 14px; margin: 0 0 6px; } .pad h3 span { font-weight: 400; color: var(--muted); font-size: 12px; text-align: right; }
+  .pad svg { display: block; width: 100%; max-width: 400px; margin: 0 auto; touch-action: none; user-select: none; -webkit-user-select: none; }
+  .pad svg [data-b] { cursor: pointer; } .pad svg .s { fill: var(--code-bg); stroke: var(--muted); } .pad svg .down { fill: var(--accent); }
+  .pad svg text { font-size: 11px; fill: var(--text); text-anchor: middle; dominant-baseline: central; pointer-events: none; } .pad svg text.k { font-size: 8.5px; fill: var(--muted); }
+  .fields { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; margin-top: 6px; } .fields label { display: flex; gap: 5px; align-items: center; }
+  .fields input:not([type]) { font: inherit; color: var(--text); background: var(--code-bg); border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px; } .problem { color: var(--bad); font-size: 14px; }
+  #changes pre { background: var(--code-bg); border-radius: 8px; padding: 8px; }
+  details summary { cursor: pointer; color: var(--muted); font-size: 14px; } details > * + * { margin-top: 8px; }
+  .guess { padding: 6px 0; border-top: 1px solid var(--line); font-size: 14px; } .guess code { font-weight: 600; } .small { font-size: 13px; color: var(--muted); }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title">Digital twin</h1>
+  <div class="status" role="status"><span class="dot" id="dot"></span><span id="status">Connecting...</span></div>
+  <div class="space"></div>
+  <a id="home" href="http://localhost:8800" style="color:inherit">← Home page</a>
+  <button id="openSettings">Robot settings</button>
+  <button id="restart" title="Like switching the robot off and on">Restart everything</button>
+</header>
+<div id="mistakes" class="notice bad" hidden></div>
+<div id="error" class="notice bad" hidden></div>
+<div id="setup" class="notice wait" hidden><b>This is a practice field. Set up this year's game:</b>Open Claude Code in this repository and type <code>/new-game</code>. It reads the published game manual, or you can explain the game to it. More: twin/README.md</div>
+<main>
+  <div>
+    <div class="card station">
+      <select id="opmode" aria-label="OpMode"></select>
+      <button id="go" class="big">INIT</button>
+      <button id="again" title="Stop, put the field back, and INIT again (Enter)">Reset field</button>
+      <div class="clock" id="clock">0:00</div>
+    </div>
+    <div class="card">
+      <canvas id="field" width="1000" height="1000" tabindex="0" aria-label="The field, seen from above"></canvas>
+      <div class="under">
+        <label>Alliance <select id="alliance"><option value="red">Red</option><option value="blue">Blue</option></select></label>
+        <label>View from <select id="view"><option value="driver">the drivers</option><option value="audience">the audience</option></select></label>
+        <label><input type="checkbox" id="ghost" checked> Show where the code thinks it is</label>
+        <label><input type="checkbox" id="snap" checked> Put the robot where the Auto starts</label>
+      </div>
+      <div class="under"><span>Drag the robot to move it. Scroll on it, or Shift-drag, to turn it.</span><span class="space"></span><span id="where"></span></div>
+    </div>
+    <div class="card">
+      <div class="pads" id="pads"></div>
+      <div class="under"><span>Plug in real gamepads (press a button to wake them up), click the buttons, or use the keyboard. <b>Tab</b> switches which gamepad the button keys press. <b>Space</b> is INIT, Start and Stop. <b>Enter</b> resets the field.</span></div>
+    </div>
+  </div>
+  <div>
+    <div class="card"><h2>Score</h2><div id="score"></div></div>
+    <div class="card"><h2>Driver Station</h2><pre id="telemetry"></pre></div>
+    <div class="card"><h2>Motors</h2><div id="motors"></div></div>
+    <div class="card" id="servoCard"><h2>Servos</h2><div id="servos" class="servos"></div></div>
+    <div class="card" id="sensorCard" hidden><h2>Sensors (change what they see)</h2><div id="sensors"></div></div>
+    <div class="card"><h2>What happened</h2><pre id="happened"></pre></div>
+    <div class="card"><details id="aboutCard" open><summary>What this OpMode does</summary><pre id="about"></pre></details></div>
+    <div class="card"><details id="settingsCard"><summary id="guessTitle">Robot settings</summary>
+      <div class="small">Measure the real robot and type it in here, so the pretend one acts the same. Save changes <code>twin/robot.properties</code>. Commit that file so the whole team gets it.</div>
+      <div id="changes" hidden><b class="small">Changed, not committed yet:</b><pre></pre></div>
+      <label class="small"><input type="checkbox" id="onlyGuesses"> Only show the guesses</label>
+      <div id="unsupported"></div>
+      <div id="settings"></div>
+      <div><button id="copy">Copy names and tuning from the robot</button> <span id="copied" class="small"></span></div></details></div>
+    <div class="card"><details><summary>Printed by the code</summary><pre id="log"></pre></details></div>
+  </div>
+</main>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const post = text => fetch('/do', {method: 'POST', body: text}).catch(() => {});
+const remember = (key, value) => { try { localStorage.setItem('twin.' + key, value); } catch (e) { /* private window */ } };
+const recall = (key, otherwise) => { try { return localStorage.getItem('twin.' + key) ?? otherwise; } catch (e) { return otherwise; } };
+const home = new URLSearchParams(location.search).get('home');
+if (/^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(home)) $('home').href = home;
+let about = null, state = null, repo = '';
+
+/** Tools for setting up the robot, which use gamepad 1. */
+const isTool = o => /tuning|pedro/i.test(o.group);
+
+// ---- Messages from the twin ----
+
+const events = new EventSource('/events');
+events.onerror = () => { $('dot').className = 'dot lost'; $('status').textContent = 'The twin isn\'t running. Start it from the home page.'; };
+events.addEventListener('status', e => {
+  const s = JSON.parse(e.data);
+  repo = (s.repo || repo).replace(/[-_ ]?20\d\d$/, '');
+  $('dot').className = 'dot ' + s.state;
+  $('status').textContent = s.state === 'mistake' ? 'Mistake in the code (still running the last good version)' : s.state === 'problem' ? 'Something is wrong' : s.message;
+  const bad = s.state === 'mistake' || s.state === 'problem';
+  $('mistakes').hidden = !bad;
+  if (!bad) return;
+  $('mistakes').replaceChildren(el('b', s.message), ...(s.mistakes || []).slice(0, 8).map(m => {
+    const row = el('div', '', 'mistake');
+    row.append(el('b', m[0]), m[1].split('\n')[0] + (m[1].includes('symbol:') ? ': ' + m[1].match(/symbol:\s*(.*)/)[1] : ''), document.createElement('br'), el('code', m[2]));
+    return row;
+  }));
+});
+events.addEventListener('about', e => {
+  about = JSON.parse(e.data);
+  $('title').textContent = (repo ? repo + ' · ' : '') + about.game;
+  document.title = about.game + ' · Digital twin';
+  document.documentElement.style.setProperty('--main', about.colors[0]);
+  document.documentElement.style.setProperty('--accent', about.colors[1]);
+  $('setup').hidden = about.setUp;
+  const picked = $('opmode').value || recall('opmode', '');
+  const groups = [['TeleOp', o => !o.auto && !isTool(o)], ['Autonomous', o => o.auto], ['Tuning', o => !o.auto && isTool(o)]];
+  $('opmode').replaceChildren(...groups.map(([label, test]) => {
+    const g = document.createElement('optgroup');
+    g.label = label;
+    g.append(...about.opModes.filter(test).map(o => el('option', o.name)));
+    return g;
+  }).filter(g => g.children.length));
+  if (about.opModes.some(o => o.name === picked)) $('opmode').value = picked;
+  pickOpMode();
+  $('unsupported').replaceChildren(...about.unsupported.map(n => el('div', `"${n}": the twin can't pretend to be this device, so code that uses it stops at INIT.`, 'guess')));
+  showSettings();
+});
+events.addEventListener('crash', e => { $('error').replaceChildren(el('b', 'The robot app crashed and restarted.'), JSON.parse(e.data)); $('error').hidden = false; $('error').dataset.sticky = '1'; });
+events.addEventListener('log', e => addLine($('log'), JSON.parse(e.data), 400));
+events.addEventListener('state', e => { state = JSON.parse(e.data); show(); });
+
+function el(tag, text, className) { const n = document.createElement(tag); if (text) n.textContent = text; if (className) n.className = className; return n; }
+function addLine(box, text, most) {
+  const atEnd = box.scrollTop + box.clientHeight > box.scrollHeight - 20;
+  box.append(text + '\n');
+  while (box.childNodes.length > most) box.firstChild.remove();
+  if (atEnd) box.scrollTop = box.scrollHeight;
+}
+
+// ---- The Driver Station ----
+
+const running = () => state && (state.phase === 'auto' || state.phase === 'teleop');
+async function pickOpMode() {
+  const o = about.opModes.find(o => o.name === $('opmode').value);
+  if (!o) return;
+  remember('opmode', o.name);
+  setKeysPad(o.auto || isTool(o) ? 1 : Number(recall('keys', 2)), false);
+  $('about').textContent = await fetch('/about-opmode?' + o.class).then(r => r.text()).catch(() => '') || 'No description. Add a /** comment */ above the class to say what the buttons do.';
+}
+$('opmode').onchange = () => { if (state && state.phase !== 'stopped') post('stop'); pickOpMode(); };
+function go() {
+  clearError();
+  if (!state || state.phase === 'stopped') post('init ' + $('opmode').value);
+  else post(state.phase === 'init' ? 'start' : 'stop');
+}
+function clearError() { $('error').hidden = true; delete $('error').dataset.sticky; }
+$('go').onclick = () => { go(); $('field').focus({preventScroll: true}); };
+async function again() {
+  clearError();
+  const wasOn = state && state.phase !== 'stopped';
+  await post('reset');
+  if (wasOn) post('init ' + $('opmode').value);
+  $('field').focus({preventScroll: true});
+}
+$('again').onclick = again;
+$('restart').onclick = () => { clearError(); $('happened').textContent = ''; $('log').textContent = ''; post('restart'); };
+$('alliance').onchange = () => post('alliance ' + $('alliance').value);
+$('snap').onchange = () => post('snap ' + ($('snap').checked ? 'on' : 'off'));
+$('view').value = recall('view', 'driver');
+$('view').onchange = () => { remember('view', $('view').value); draw(); };
+$('ghost').onchange = draw;
+
+// ---- Robot settings: the lines of twin/robot.properties ----
+
+const drafts = {};      // What's typed in but not saved, kept when the twin reloads
+const CHOICES = {'pinpoint.pods': ['4-bar', 'swingarm'], 'pinpoint.forwardPod': ['normal', 'reversed'], 'pinpoint.strafePod': ['normal', 'reversed']};
+/** One field for each part of a line like "rpm=6000 ticks=28 reversed". Returns a function that gives the line back. */
+function settingFields(box, name, value, changed) {
+  const words = value.split(/\s+/), gets = [], mountable = /^(drive\.(left|right)|motor\.)/.test(name);
+  for (const word of words.filter(w => !mountable || w !== 'reversed')) {
+    const [label, text] = word.includes('=') ? word.split('=') : ['', word], number = /^[-+.\d]+$/.test(text);
+    const field = document.createElement(CHOICES[name] ? 'select' : 'input');
+    if (CHOICES[name]) field.append(...CHOICES[name].map(c => el('option', c)));
+    else if (number) field.inputMode = 'decimal';
+    field.value = text;
+    field.size = number ? 7 : 10;
+    field.setAttribute('aria-label', name + ' ' + label);
+    field.oninput = changed;
+    const l = el('label', label ? label + ' ' : '');
+    l.append(field);
+    box.append(l);
+    gets.push(() => (label ? label + '=' : '') + field.value.trim());
+  }
+  if (mountable) {
+    const flip = document.createElement('input'), l = el('label');
+    flip.type = 'checkbox';
+    flip.checked = words.includes('reversed');
+    flip.onchange = changed;
+    l.append(flip, 'reversed');
+    box.append(l);
+    gets.push(() => flip.checked ? 'reversed' : '');
+  }
+  return () => gets.map(g => g()).filter(Boolean).join(' ');
+}
+function settingRow(s) {
+  const row = el('div', '', 'guess'), line = el('div', '', 'fields'), guess = document.createElement('input'), save = el('button', 'Save'), problem = el('span', '', 'problem');
+  const draft = drafts[s.name] || s;
+  guess.type = 'checkbox';
+  guess.checked = draft.guess;
+  const before = s.value.split(/\s+/).filter(w => w !== 'reversed').join(' ') + (/(^|\s)reversed(\s|$)/.test(s.value) && !CHOICES[s.name] ? ' reversed' : '');
+  const check = () => {
+    const now = {value: get(), guess: guess.checked};
+    save.disabled = CHOICES[s.name] ? now.value === s.value && now.guess === s.guess : now.value === before && now.guess === s.guess;
+    if (save.disabled) delete drafts[s.name]; else drafts[s.name] = now;
+  };
+  // A new number is a measurement, unless they tick the box again
+  const get = settingFields(line, s.name, draft.value, () => { guess.checked = false; check(); });
+  guess.onchange = check;
+  const l = el('label');
+  l.append(guess, 'just a guess');
+  line.append(l, save);
+  line.onkeydown = e => { if (e.key === 'Enter' && !save.disabled && e.target !== save) save.click(); };
+  save.onclick = async () => {
+    const r = await fetch('/settings', {method: 'POST', body: [s.name, get(), guess.checked ? 'guess' : 'measured'].join('\n')}).then(r => r.json()).catch(() => ({error: 'The twin isn\'t running.'}));
+    problem.textContent = r.error;
+    if (r.error) return;
+    delete drafts[s.name];
+    save.disabled = true;
+    save.textContent = 'Saved';
+    showChanges();
+  };
+  check();
+  row.append(el('code', s.name), el('div', s.about, 'small'), line, problem);
+  return row;
+}
+function showSettings() {
+  const left = about.settings.filter(s => s.guess).length, only = $('onlyGuesses').checked;
+  $('guessTitle').textContent = 'Robot settings' + (left ? `: ${left} guesses to measure` : '');
+  $('settings').replaceChildren(...about.settings.filter(s => !only || s.guess || drafts[s.name]).map(settingRow));
+  showChanges();
+}
+async function showChanges() {
+  const diff = await fetch('/settings-diff').then(r => r.ok ? r.text() : '').catch(() => '');
+  $('changes').hidden = !diff;
+  $('changes').querySelector('pre').textContent = diff;
+}
+$('onlyGuesses').onchange = showSettings;
+$('settingsCard').ontoggle = showChanges;
+$('openSettings').onclick = () => { $('settingsCard').open = true; $('settingsCard').scrollIntoView({block: 'start', behavior: 'smooth'}); };
+
+async function copyFromRobot(file) {
+  $('copied').textContent = 'Looking for the robot...';
+  const r = await fetch('/copy-from-robot', {method: 'POST', body: file}).then(r => r.json()).catch(() => ({error: 'The twin isn\'t running.'}));
+  $('copied').textContent = r.done || r.error || 'Which configuration does the robot use?';
+  for (const name of r.choose || []) { const b = el('button', name); b.onclick = () => copyFromRobot(name); $('copied').append(' ', b); }
+}
+$('copy').onclick = () => copyFromRobot('');
+
+function show() {
+  const on = running();
+  $('go').textContent = state.phase === 'stopped' ? 'INIT' : state.phase === 'init' ? '▶ Start' : '■ Stop';
+  $('go').classList.toggle('stop', on);
+  $('go').disabled = !$('opmode').value;
+  const left = Math.max(0, Math.ceil(state.phase === 'auto' ? 30 - state.time : state.phase === 'teleop' ? 120 - state.time : 0));
+  $('clock').textContent = Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0');
+  if (document.activeElement !== $('alliance')) $('alliance').value = state.alliance;
+  if (state.error) { $('error').replaceChildren(el('b', state.error.startsWith('There\'s no OpMode') ? 'Pick another OpMode' : 'The OpMode stopped with an error'), state.error); $('error').hidden = false; }
+  else if (!$('error').dataset.sticky) $('error').hidden = true;
+  const text = state.telemetry.join('\n') || (state.phase === 'stopped' ? 'Pick an OpMode and press INIT.' : '');
+  if ($('telemetry').textContent !== text) $('telemetry').textContent = text;
+  const total = Object.values(state.score).reduce((a, b) => a + b, 0);
+  $('score').innerHTML = '';
+  for (const [what, points] of [...Object.entries(state.score), ['Total', total]]) { const s = el('span', what + ' '); s.append(el('b', String(points))); $('score').append(s); }
+  for (const m of state.messages) addLine($('happened'), (on ? state.time.toFixed(1) + ' s  ' : '') + m, 200);
+  rows($('motors'), state.motors, () => { const d = el('div', '', 'device'); d.innerHTML = '<span class="name"></span><div class="bar"><u></u><i></i></div><span class="value"></span>'; return d; }, (d, m) => {
+    d.children[0].textContent = m[0];
+    d.title = `Right of the middle is forward. Power ${m[1].toFixed(2)}, encoder ${m[3]}`;
+    const bar = d.querySelector('i');
+    bar.style.left = (m[1] < 0 ? 50 + m[1] * 50 : 50) + '%';
+    bar.style.width = Math.abs(m[1]) * 50 + '%';
+    d.children[2].textContent = Math.round(m[2]) + ' rpm';
+  });
+  $('servoCard').hidden = !state.servos.length;
+  rows($('servos'), state.servos, () => {
+    const d = el('div');
+    d.innerHTML = '<svg viewBox="0 0 78 48"><path d="M9 42 A30 30 0 0 1 69 42" fill="none" stroke="var(--line)" stroke-width="5"/><line class="t" x1="39" y1="42" x2="39" y2="8" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="3 3"/><line class="p" x1="39" y1="42" x2="39" y2="12" stroke="var(--main)" stroke-width="5" stroke-linecap="round"/></svg><div><b></b></div><div class="small"></div>';
+    return d;
+  }, (d, s) => {
+    const turn = v => `rotate(${(v - 0.5) * 180} 39 42)`;
+    d.querySelector('b').textContent = s[0];
+    d.querySelector('.p').setAttribute('transform', turn(s[3] ? s[1] ?? 0.5 : s[2]));
+    d.querySelector('.t').setAttribute('transform', turn(s[1] ?? s[2]));
+    d.querySelector('.small').textContent = s[1] === null ? 'not moved yet' : s[3] ? 'power ' + (s[1] * 2 - 1).toFixed(2) : s[2].toFixed(2) + (Math.abs(s[2] - s[1]) > 0.005 ? ' → ' + s[1].toFixed(2) : '');
+  });
+  $('sensorCard').hidden = !state.sensors.length;
+  rows($('sensors'), state.sensors, s => sensorControl(s), () => {});
+  state.rumble.forEach((r, i) => pads[i].box.classList.toggle('rumble', r));
+  $('where').textContent = `x ${state.robot[0].toFixed(1)}  y ${state.robot[1].toFixed(1)}  heading ${degrees(state.robot[2])}°  ${state.speed.toFixed(0)} in/s`;
+  draw();
+}
+const degrees = r => { const d = Math.round(r * 180 / Math.PI) % 360; return d > 180 ? d - 360 : d <= -180 ? d + 360 : d; };
+function rows(box, list, make, update) {
+  const key = list.map(i => i[0]).join('|');
+  if (box.dataset.key !== key) { box.replaceChildren(...list.map(make)); box.dataset.key = key; }
+  list.forEach((item, i) => update(box.children[i], item));
+}
+function sensorControl([name, kind, value, color]) {
+  const d = el('div', '', 'under'), send = v => post(`sensor ${name} ${v}`);
+  d.append(el('b', name));
+  if (kind === 'TOUCH' || kind === 'DIGITAL') {
+    const c = document.createElement('input'); c.type = 'checkbox'; c.checked = value > 0; c.onchange = () => send(c.checked ? 1 : 0);
+    const l = el('label'); l.append(c, 'pressed / blocked'); d.append(l);
+  } else {
+    const c = document.createElement('input'); c.type = 'range'; c.min = 0; c.max = kind === 'ANALOG' ? 3.3 : 50; c.step = 0.1; c.value = value;
+    const l = el('label'), n = el('span', value + (kind === 'ANALOG' ? ' V' : ' cm'));
+    c.oninput = () => { n.textContent = c.value + (kind === 'ANALOG' ? ' V' : ' cm'); send(c.value); };
+    l.append(c, n); d.append(l);
+    if (kind === 'COLOR') { const s = document.createElement('select'); s.append(...['none', 'red', 'yellow', 'green', 'blue', 'purple'].map(v => el('option', v))); s.value = color; s.onchange = () => send(s.value); d.append(s); }
+  }
+  return d;
+}
+
+// ---- The field ----
+
+const canvas = $('field'), g = canvas.getContext('2d'), FIELD = 144, SCALE = canvas.width / FIELD;
+/** From the drivers' side, away from them is up: red drivers stand at x = 0, blue ones at x = 144. */
+const turned = () => $('view').value === 'audience' || !state ? 0 : state.alliance === 'red' ? 1 : -1;
+function toScreen(x, y) { const t = turned(); return t === 0 ? [x * SCALE, (FIELD - y) * SCALE] : t === 1 ? [(FIELD - y) * SCALE, (FIELD - x) * SCALE] : [y * SCALE, x * SCALE]; }
+function toField(px, py) { const a = px / SCALE, b = py / SCALE, t = turned(); return t === 0 ? [a, FIELD - b] : t === 1 ? [FIELD - b, FIELD - a] : [b, a]; }
+function path(points) { g.beginPath(); points.forEach((p, i) => g[i ? 'lineTo' : 'moveTo'](...toScreen(...p))); g.closePath(); }
+function paint(fill, outline, width = 3) { if (fill) { g.fillStyle = fill; g.fill(); } if (outline) { g.strokeStyle = outline; g.lineWidth = width; g.stroke(); } }
+function disc(x, y, r, fill, outline) { g.beginPath(); g.arc(...toScreen(x, y), r * SCALE, 0, 7); paint(fill, outline, 2); }
+function robotShape([x, y, h], outline) {
+  const [l, w] = about.robot.map(v => v / 2), c = Math.cos(h), s = Math.sin(h), at = (a, b) => [x + a * c - b * s, y + a * s + b * c];
+  path([at(l, w), at(l, -w), at(-l, -w), at(-l, w)]);
+  return {at, l, w, outline};
+}
+function draw() {
+  if (!state || !about) return;
+  const css = getComputedStyle(document.documentElement), color = n => css.getPropertyValue(n).trim();
+  g.fillStyle = color('--field'); g.fillRect(0, 0, canvas.width, canvas.height);
+  g.strokeStyle = color('--seam'); g.lineWidth = 2;
+  for (let i = 24; i < FIELD; i += 24) { g.beginPath(); g.moveTo(i * SCALE, 0); g.lineTo(i * SCALE, canvas.height); g.moveTo(0, i * SCALE); g.lineTo(canvas.width, i * SCALE); g.stroke(); }
+  const over = [];
+  for (const [kind, ...a] of state.shapes) {
+    if (kind === 'box') { const [x, y, w, h, fill, outline] = a; path([[x - w / 2, y - h / 2], [x + w / 2, y - h / 2], [x + w / 2, y + h / 2], [x - w / 2, y + h / 2]]); paint(fill, outline); }
+    else if (kind === 'circle') disc(a[0], a[1], a[2], a[3], a[4]);
+    else if (kind === 'line') { g.beginPath(); g.moveTo(...toScreen(a[0], a[1])); g.lineTo(...toScreen(a[2], a[3])); g.strokeStyle = a[4]; g.lineWidth = a[5] * SCALE; g.stroke(); }
+    else over.push(a);
+  }
+  for (const [x, y, z, r, c] of state.pieces) if (z <= 0) disc(x, y, r, c, 'rgba(0,0,0,.5)');
+  if ($('ghost').checked && state.thinks && state.phase !== 'stopped') {
+    const [a, b] = [state.thinks, state.robot];
+    if (Math.hypot(a[0] - b[0], a[1] - b[1]) > 1 || Math.abs(Math.sin((a[2] - b[2]) / 2)) > 0.03) {
+      const ghost = robotShape(a); g.setLineDash([12, 8]); paint('rgba(255,255,255,.08)', '#fff', 3); g.setLineDash([]);
+      g.beginPath(); g.moveTo(...toScreen(...ghost.at(0, 0))); g.lineTo(...toScreen(...ghost.at(ghost.l, 0))); g.strokeStyle = '#fff'; g.stroke();
+    }
+  }
+  const r = robotShape(state.robot); paint(state.alliance === 'red' ? '#c8372d' : '#2463c9', '#fff', 4);
+  path([r.at(r.l - 1, 0), r.at(r.l - 6, 4), r.at(r.l - 6, -4)]); paint('#fff');
+  state.held.forEach(([size, c], i) => { const p = r.at(-1 - 4 * Math.floor(i / 2), i % 2 ? -2.5 : 2.5); disc(p[0], p[1], Math.min(size, 1.7), c, '#000'); });
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  for (const [x, y, text, size, c] of over) { g.font = `600 ${size * SCALE}px sans-serif`; g.lineWidth = 4; g.strokeStyle = 'rgba(0,0,0,.55)'; g.strokeText(text, ...toScreen(x, y)); g.fillStyle = c; g.fillText(text, ...toScreen(x, y)); }
+  // Flying pieces look bigger the higher they are, with their shadow on the floor
+  for (const [x, y, z, size, c] of state.pieces) if (z > 0) { disc(x, y, size, 'rgba(0,0,0,.35)'); const p = toScreen(x, y); g.beginPath(); g.arc(p[0], p[1] - z * 0.5 * SCALE / 4, size * (1 + z / 60) * SCALE, 0, 7); paint(c, '#000', 2); }
+}
+let drag = null;
+const at = e => { const b = canvas.getBoundingClientRect(), s = Math.min(b.width, b.height); return toField((e.clientX - b.left - (b.width - s) / 2) / s * canvas.width, (e.clientY - b.top - (b.height - s) / 2) / s * canvas.height); };
+const place = (x, y, h) => post(`place ${x.toFixed(2)} ${y.toFixed(2)} ${(h * 180 / Math.PI).toFixed(1)}`);
+const overRobot = p => state && Math.hypot(p[0] - state.robot[0], p[1] - state.robot[1]) < 12;
+canvas.onpointerdown = e => { const p = at(e); if (!overRobot(p)) return; canvas.setPointerCapture(e.pointerId); drag = {dx: state.robot[0] - p[0], dy: state.robot[1] - p[1], h: state.robot[2]}; };
+canvas.onpointermove = e => {
+  const p = at(e);
+  canvas.style.cursor = drag ? 'grabbing' : overRobot(p) ? 'grab' : '';
+  if (!drag) return;
+  if (e.shiftKey) { drag.h = Math.atan2(p[1] - state.robot[1], p[0] - state.robot[0]); place(state.robot[0], state.robot[1], drag.h); drag.dx = state.robot[0] - p[0]; drag.dy = state.robot[1] - p[1]; }
+  else place(p[0] + drag.dx, p[1] + drag.dy, drag.h);
+};
+canvas.onpointerup = canvas.onpointercancel = () => { drag = null; };
+canvas.addEventListener('wheel', e => { if (!overRobot(at(e))) return; e.preventDefault(); place(state.robot[0], state.robot[1], Math.round((state.robot[2] - Math.sign(e.deltaY) * Math.PI / 36) / (Math.PI / 36)) * (Math.PI / 36)); }, {passive: false});
+
+// ---- Gamepads: on screen, on the keyboard, and real ones ----
+
+// Keys that are always sticks on gamepad 1, and keys for buttons on the picked gamepad
+const STICKS = {KeyW: ['ly', -1], KeyS: ['ly', 1], KeyA: ['lx', -1], KeyD: ['lx', 1], KeyQ: ['rx', -1], KeyE: ['rx', 1]};
+const DRIVE_BUTTONS = {ShiftLeft: 'right_bumper', Backspace: 'back'};
+const BUTTONS = {KeyK: 'a', KeyL: 'b', KeyJ: 'x', KeyI: 'y', ArrowUp: 'dpad_up', ArrowDown: 'dpad_down', ArrowLeft: 'dpad_left', ArrowRight: 'dpad_right',
+  KeyU: 'left_bumper', KeyO: 'right_bumper', Digit7: 'left_trigger', Digit9: 'right_trigger', Minus: 'back', Equal: 'start'};
+const LABELS = [['left_trigger', 60, 12, 'LT', '7'], ['right_trigger', 260, 12, 'RT', '9'], ['left_bumper', 60, 34, 'LB', 'U'], ['right_bumper', 260, 34, 'RB', 'O'],
+  ['back', 135, 62, 'back', '-'], ['start', 185, 62, 'start', '='], ['y', 260, 62, 'Y', 'I'], ['x', 236, 86, 'X', 'J'], ['b', 284, 86, 'B', 'L'], ['a', 260, 110, 'A', 'K'],
+  ['dpad_up', 105, 112, '▲', '↑'], ['dpad_left', 82, 135, '◀', '←'], ['dpad_right', 128, 135, '▶', '→'], ['dpad_down', 105, 158, '▼', '↓']];
+const pads = [1, 2].map(number => {
+  const box = el('div', '', 'pad'), clicked = new Set(), stick = {lx: 0, ly: 0, rx: 0, ry: 0};
+  const shapes = LABELS.map(([b, x, y, t, k]) => { const wide = y < 40 || b === 'back' || b === 'start'; return `<g data-b="${b}">${wide ? `<rect class="s" x="${x - 23}" y="${y - 9}" width="46" height="18" rx="7"/>` : `<circle class="s" cx="${x}" cy="${y}" r="12.5"/>`}<text x="${wide ? x - 5 : x}" y="${wide ? y : y - 2.5}">${t}</text><text class="k" x="${wide ? x + 16 : x}" y="${wide ? y : y + 7}">${k}</text></g>`; }).join('');
+  box.innerHTML = `<h3>Gamepad ${number}: ${number === 1 ? 'driver' : 'operator'}<span></span></h3><svg viewBox="0 0 320 186">${shapes}${[['l', 45, 88], ['r', 200, 140]].map(([s, x, y]) => `<g data-stick="${s}" data-x="${x}" data-y="${y}"><circle class="s" cx="${x}" cy="${y}" r="28" style="cursor:grab"/><circle class="knob" cx="${x}" cy="${y}" r="14" fill="var(--main)" pointer-events="none"/>${number === 1 ? `<text class="k" x="${x}" y="${y + 36}">${s === 'l' ? 'W A S D' : 'Q E'}</text>` : ''}</g>`).join('')}</svg>`;
+  $('pads').append(box);
+  for (const b of box.querySelectorAll('[data-b]')) {
+    b.onpointerdown = e => { e.preventDefault(); b.setPointerCapture(e.pointerId); clicked.add(b.dataset.b); send(); };
+    b.onpointerup = b.onpointercancel = () => { clicked.delete(b.dataset.b); send(); };
+  }
+  for (const s of box.querySelectorAll('[data-stick]')) {
+    const move = e => {
+      const m = s.ownerSVGElement.getScreenCTM().inverse(), x = (e.clientX * m.a + m.e - s.dataset.x) / 24, y = (e.clientY * m.d + m.f - s.dataset.y) / 24, size = Math.max(1, Math.hypot(x, y));
+      stick[s.dataset.stick + 'x'] = x / size; stick[s.dataset.stick + 'y'] = y / size; send();
+    };
+    s.onpointerdown = e => { e.preventDefault(); s.setPointerCapture(e.pointerId); s.held = true; move(e); };
+    s.onpointermove = e => { if (s.held) move(e); };
+    s.onpointerup = s.onpointercancel = () => { s.held = false; stick[s.dataset.stick + 'x'] = stick[s.dataset.stick + 'y'] = 0; send(); };
+  }
+  return {number, box, clicked, stick, sent: ''};
+});
+const keys = new Set();
+let keysPad = 2;
+function setKeysPad(n, save = true) {
+  keysPad = n;
+  if (save) remember('keys', n);
+  pads.forEach(p => { p.box.classList.toggle('keys', p.number === n); p.box.querySelector('h3 span').textContent = p.number === n ? 'button keys go here' : ''; });
+}
+setKeysPad(2, false);
+const typing = e => /^(SELECT|INPUT|TEXTAREA)$/.test(e.target.tagName) || e.ctrlKey || e.metaKey || e.altKey;
+addEventListener('keydown', e => {
+  if (typing(e)) return;
+  if (e.code === 'Tab' && document.activeElement === canvas) { e.preventDefault(); setKeysPad(3 - keysPad); send(); return; }
+  if (e.target.tagName === 'BUTTON' && (e.code === 'Enter' || e.code === 'Space')) return;
+  if (e.code === 'Enter') { e.preventDefault(); if (!e.repeat) again(); return; }
+  if (e.code === 'Space') { e.preventDefault(); if (!e.repeat) go(); return; }
+  if (!(e.code in STICKS || e.code in BUTTONS || e.code in DRIVE_BUTTONS)) return;
+  e.preventDefault();
+  if (!keys.has(e.code)) { keys.add(e.code); send(); }
+});
+addEventListener('keyup', e => { if (keys.delete(e.code)) send(); });
+addEventListener('blur', () => { keys.clear(); send(); });
+
+const REAL = ['a', 'b', 'x', 'y', 'left_bumper', 'right_bumper', 'left_trigger', 'right_trigger', 'back', 'start', 'left_stick_button', 'right_stick_button', 'dpad_up', 'dpad_down', 'dpad_left', 'dpad_right'];
+function send() {
+  const real = [...(navigator.getGamepads ? navigator.getGamepads() : [])].filter(p => p && p.connected && p.mapping === 'standard');
+  for (const pad of pads) {
+    const s = {...pad.stick}, down = new Set(pad.clicked);
+    let lt = 0, rt = 0;
+    if (pad.number === 1) {
+      for (const [k, [axis, way]] of Object.entries(STICKS)) if (keys.has(k)) s[axis] += way;
+      for (const [k, b] of Object.entries(DRIVE_BUTTONS)) if (keys.has(k)) down.add(b);
+    }
+    if (pad.number === keysPad) for (const [k, b] of Object.entries(BUTTONS)) if (keys.has(k)) down.add(b);
+    const p = real[pad.number - 1];
+    if (p) {
+      ['lx', 'ly', 'rx', 'ry'].forEach((axis, i) => { if (Math.abs(p.axes[i]) > 0.05) s[axis] += p.axes[i]; });
+      REAL.forEach((b, i) => { if (p.buttons[i] && p.buttons[i].pressed && !b.endsWith('trigger')) down.add(b); });
+      lt = p.buttons[6].value; rt = p.buttons[7].value;
+    }
+    if (down.has('left_trigger')) lt = 1;
+    if (down.has('right_trigger')) rt = 1;
+    const n = v => Math.max(-1, Math.min(1, v)).toFixed(2);
+    const line = `pad ${pad.number} ${n(s.lx)} ${n(s.ly)} ${n(s.rx)} ${n(s.ry)} ${n(lt)} ${n(rt)} ${[...down].filter(b => !b.endsWith('trigger')).join(',')}`;
+    if (line === pad.sent) continue;
+    pad.sent = line;
+    queue(pad, line);
+    for (const b of pad.box.querySelectorAll('[data-b]')) b.querySelector('.s').classList.toggle('down', down.has(b.dataset.b) || b.dataset.b === 'left_trigger' && lt > 0.05 || b.dataset.b === 'right_trigger' && rt > 0.05);
+    for (const k of pad.box.querySelectorAll('[data-stick]')) { const knob = k.querySelector('.knob'); knob.setAttribute('cx', Number(k.dataset.x) + 16 * n(s[k.dataset.stick + 'x'])); knob.setAttribute('cy', Number(k.dataset.y) + 16 * n(s[k.dataset.stick + 'y'])); }
+  }
+}
+/** One request at a time per gamepad, in order, skipping to the newest stick position but never past a button change. */
+async function queue(pad, line) {
+  pad.waiting = pad.waiting || [];
+  const last = pad.waiting[pad.waiting.length - 1], buttons = l => l.split(' ').slice(8).join('');
+  if (last && buttons(last) === buttons(line)) pad.waiting.pop();
+  pad.waiting.push(line);
+  if (pad.busy) return;
+  pad.busy = true;
+  while (pad.waiting.length) await post(pad.waiting.shift());
+  pad.busy = false;
+}
+setInterval(send, 20);
+events.addEventListener('about', () => pads.forEach(p => { p.sent = ''; }));   // A restarted app has forgotten the sticks
+canvas.focus({preventScroll: true});
+</script>
+</body>
+</html>

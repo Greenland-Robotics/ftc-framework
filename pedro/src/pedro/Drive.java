@@ -53,9 +53,9 @@ public class Drive implements Subsystem {
         });
     }
 
-    /** Turns in place to face {@code degrees} (0 = Pedro's +x), and succeeds once it does. */
+    /** Turns in place the short way to face {@code degrees} (0 = Pedro's +x), and succeeds once it does. */
     public Node turnTo(double degrees) {
-        return new UntilArrived(() -> follower.turnTo(Math.toRadians(degrees)));
+        return new Turn(Math.toRadians(degrees));
     }
 
     /**
@@ -105,22 +105,48 @@ public class Drive implements Subsystem {
         return follower.pathBuilder();
     }
 
-    /** Starts a Pedro motion and succeeds when the follower is done with it; stops it if halted. */
-    private final class UntilArrived extends Action {
-        private final Runnable begin;
+    /**
+     * Turns in place. Doesn't use Pedro 2.0.6's {@code follower.turnTo()}: that always turns
+     * counterclockwise, so a clockwise turn ends up facing the wrong way.
+     */
+    private final class Turn extends Action {
+        // Pedro waits for a turn to be within about half a degree. If friction stops the robot just
+        // short of that, it would wait forever, so this close and standing still is good enough.
+        private final double closeEnough = Math.toRadians(3);
+        private final double standingStill = Math.toRadians(2);   // per second
+        private final long stillMillis = 500;
 
-        UntilArrived(Runnable begin) {
-            this.begin = begin;
+        private final double target;
+        private long lastMoved;
+
+        Turn(double target) {
+            this.target = target;
+        }
+
+        private double left() {
+            double angle = target - follower.getPose().getHeading();
+            return Math.atan2(Math.sin(angle), Math.cos(angle));   // -180 to 180 degrees
         }
 
         @Override
         protected void start() {
-            begin.run();
+            lastMoved = System.nanoTime();
+            double angle = left();
+            follower.turn(Math.abs(angle), angle > 0);
         }
 
         @Override
         protected Status update() {
-            return follower.isBusy() ? Status.RUNNING : Status.SUCCESS;
+            if (!follower.isBusy()) {
+                return Status.SUCCESS;
+            }
+            if (Math.abs(left()) > closeEnough || Math.abs(follower.getAngularVelocity()) > standingStill) {
+                lastMoved = System.nanoTime();
+            } else if (System.nanoTime() - lastMoved > stillMillis * 1_000_000) {
+                follower.holdPoint(follower.getPose().withHeading(target));   // No longer busy
+                return Status.SUCCESS;
+            }
+            return Status.RUNNING;
         }
 
         @Override

@@ -59,13 +59,14 @@ public class DeployPage {
             System.err.println("Run this from the repository root: java scripts/deploy-page/DeployPage.java");
             System.exit(1);
         }
+        stopWithHomePage();
         HttpServer server = null;
         while (server == null) {
             try {
                 server = HttpServer.create(address(port), 0);
             } catch (BindException e) {
                 if (inContainer()) {
-                    System.out.println("Something is already using port " + port + "; the page is probably running already.");
+                    System.out.println("Something is already using port " + port + "; the page is probably running already: http://localhost:" + port);
                     return;
                 }
                 if (isThisProject(port)) {
@@ -104,7 +105,27 @@ public class DeployPage {
         }
     }
 
+    /** When the home page (scripts/home) started this, it opens the browser, and this stops when it does. */
+    static void stopWithHomePage() {
+        String home = System.getenv("HOME_PAGE_PID");
+        if (home == null) return;
+        Thread thread = new Thread(() -> {
+            // Not onExit(): that can take 5 seconds to notice, and a new home page would find this one still there
+            while (ProcessHandle.of(Long.parseLong(home)).map(ProcessHandle::isAlive).orElse(false)) {
+                try {
+                    Thread.sleep(300);
+                } catch (InterruptedException e) {
+                    break;
+                }
+            }
+            System.exit(0);
+        }, "home page");
+        thread.setDaemon(true);
+        thread.start();
+    }
+
     static void openBrowser(String url) {
+        if (System.getenv("HOME_PAGE_PID") != null) return;
         String os = System.getProperty("os.name");
         List<String> cmd = WINDOWS ? List.of("rundll32", "url.dll,FileProtocolHandler", url)
                 : List.of(os.startsWith("Mac") ? "open" : "xdg-open", url);
@@ -125,6 +146,9 @@ public class DeployPage {
             if (method.equals("GET") && (path.equals("/") || path.equals("/index.html"))) {
                 send(ex, 200, Files.readAllBytes(PAGE), "text/html; charset=utf-8");
             } else if (method.equals("GET") && path.equals("/api/project")) {
+                // The home page asks this from its own address
+                String origin = ex.getRequestHeaders().getFirst("Origin");
+                if (origin != null && fromThisPage(ex)) ex.getResponseHeaders().set("Access-Control-Allow-Origin", origin);
                 send(ex, 200, ROOT.toString().getBytes(StandardCharsets.UTF_8), "text/plain; charset=utf-8");
             } else if (method.equals("GET") && path.equals("/api/status")) {
                 Robot robot = findRobot();

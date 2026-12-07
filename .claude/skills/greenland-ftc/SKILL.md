@@ -54,7 +54,7 @@ robot ──► pedro ──► sdk ──► framework
 | `examples/` | | Copy-from examples, past seasons and the hive game simulator. Never built into the app, but compiled by CI. |
 | `scripts/`, `.devcontainer/`, `.vscode/`, `open-workspace` | | Dev container, deploy script and page, VS Code tasks. |
 
-Each module's README documents its classes. **The root README is different in each repo:** a robot's is about that robot (sending code, buttons, configuration names, the game), and general docs live in the template's. "Set up your computer" (one section per environment) always comes first, then "Send code to the robot". Both are nearly the same in every repo, so change them everywhere. Update a robot's README when its buttons or hardware change.
+Each module's README documents its classes. **The root README is different in each repo:** a robot's is about that robot (sending code, buttons, configuration names, the game), and general docs live in the template's. "Set up your computer" (one section per environment) always comes first, then "Open the home page", "Try your code without the robot" and "Send code to the robot". They are nearly the same in every repo, so change them everywhere. Update a robot's README when its buttons or hardware change.
 
 Rules the code follows:
 - **No `while` loops or `sleep()` in behaviors or `runLoop()`.** The base classes run the loop; use `delay`, `waitUntil` and behaviors.
@@ -122,6 +122,8 @@ It prints `#### ALL STEPS PASSED for <repo>`. Run it in the background; it takes
 
 **Unit tests** live in `framework/test` and `sdk/test` (JUnit 5, with fakes like `sdk.FakeMotor`). New sdk code gets a test there.
 
+**The digital twin** (`twin/`, http://localhost:8780, `./gradlew :robot:twin`) runs the robot's real OpModes, FTC SDK and Pedro Pathing on a simulated robot and field, and reloads when a file is saved. Try TeleOp and Auto changes there first; `java twin/Twin.java --check` presses INIT on every OpMode. `twin/robot.xml`, `twin/robot.properties` and `twin/game/` belong to one robot or season: never overwrite them when copying a template change to a robot. A new device in `Robot.java` also goes in that robot's `twin/robot.xml`. The `new-game` skill sets up a new season.
+
 **The hive simulator** (`./gradlew :examples:hive`, http://localhost:8765) runs the sdk parts with pretend motors, which is handy for behavior changes without a robot.
 
 **Web pages** (like the deploy page): run them in a container in `colima-ftc` with `-p 127.0.0.1:<port>:<port>`, and open them in the built-in browser pane. To show states you can't produce for real (sending, compile error, success), replace `window.fetch` in that tab with mocked status data. That changes nothing on disk. Stop the preview container afterwards, and tell the user not to press real buttons in a preview made from a stale copy.
@@ -134,7 +136,8 @@ It prints `#### ALL STEPS PASSED for <repo>`. Run it in the background; it takes
 
 ## Deploying to a Control Hub
 
-- **The "Send code to the robot" page** (students use this): it starts with the dev container at http://localhost:8770. In Android Studio (Windows or Mac), the **Send code page** run configuration starts it through `:robot:deployPage` (`gradle/deploy-page.gradle`), with Android Studio's own Java and `adb`; a second project's page moves to the next port. `scripts/deploy-page/test-windows.ps1` tests it on a Windows runner in the template's CI, with a pretend hub. Check the dev container too when you change the page. It finds the hub over USB or Wi-Fi, and one button builds, installs and starts the app. The code is in `scripts/deploy-page/DeployPage.java` and `index.html`.
+- **The home page** (`scripts/home`, http://localhost:8800, `:robot:home`, Android Studio's **Home page**) is where students start. It starts the digital twin and the send-code page, and has a button for every Gradle task. **A new Gradle task goes in `TOOLS` in `Home.java`**, with plain words; CI checks it with `java scripts/home/Home.java --check`.
+- **The "Send code to the robot" page** (students open it from the home page): http://localhost:8770 in the dev container. In Android Studio (Windows or Mac), the **Send code page** run configuration starts it through `:robot:deployPage` (`gradle/deploy-page.gradle`), with Android Studio's own Java and `adb`; a second project's page moves to the next port. `scripts/deploy-page/test-windows.ps1` tests it on a Windows runner in the template's CI, with a pretend hub. Check the dev container too when you change the page. It finds the hub over USB or Wi-Fi, and one button builds, installs and starts the app. The code is in `scripts/deploy-page/DeployPage.java` and `index.html`.
 - **USB:** the container can't see USB. It uses the Mac's `adb` server at `host.docker.internal:5037`, which works even though that server only listens on the Mac's loopback. One-time setup: `brew install --cask android-platform-tools`, and after a restart, `adb devices` (or `./open-workspace`, which starts it). Script: `scripts/deploy-usb.sh [--check]`.
 - **Wi-Fi:** join the hub's network, then `adb connect 192.168.43.1:5555`. *offline* or *failed to connect* almost always means the Mac fell back to another Wi-Fi network. A phone hotspot over a USB cable keeps internet while Wi-Fi stays on the hub.
 

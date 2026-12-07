@@ -2,6 +2,24 @@
   "version": "2.0.0",
   "tasks": [
     {
+      "label": "Open the home page",
+      "detail": "One page with a button for everything: try your code, send it to the robot, play, check. http://localhost:8800",
+      "type": "shell",
+      "command": "if [ -f /.dockerenv ]; then (setsid nohup java scripts/home/Home.java > /tmp/home.log 2>&1 < /dev/null &) ; sleep 4; cat /tmp/home.log; else ./gradlew :robot:home; fi",
+      "windows": { "command": ".\\gradlew.bat :robot:home" },
+      "problemMatcher": []
+    },
+    {
+      "label": "Open the digital twin",
+      "detail": "Try your code on a pretend robot, no deploying, at http://localhost:8780",
+      "type": "shell",
+      "command": "./gradlew",
+      "windows": { "command": ".\\gradlew.bat" },
+      "args": ["--console=plain", "-q", ":robot:twin"],
+      "isBackground": true,
+      "problemMatcher": []
+    },
+    {
       "label": "Build",
       "detail": "Compile the Robot Controller app (robot + framework + sdk + pedro + FtcRobotController)",
       "type": "shell",
@@ -85,6 +103,15 @@
       "command": "./gradlew",
       "windows": { "command": ".\\gradlew.bat" },
       "args": [":examples:tune"],
+      "problemMatcher": []
+    },
+    {
+      "label": "Get the digital twin's libraries again",
+      "detail": "If the digital twin won't start",
+      "type": "shell",
+      "command": "./gradlew",
+      "windows": { "command": ".\\gradlew.bat" },
+      "args": [":robot:twinLibraries"],
       "problemMatcher": []
     },
     {

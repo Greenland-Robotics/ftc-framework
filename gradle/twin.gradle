@@ -1,0 +1,53 @@
+/**
+ * twin.gradle
+ *
+ * Exports the libraries the digital twin (twin/) needs to compile and run the robot code on a
+ * computer: the same FTC SDK and Pedro Pathing jars that go on the robot. twin/Twin.java runs
+ * this by itself the first time, and again when build.dependencies.gradle changes:
+ *
+ *      ./gradlew :robot:twinLibraries
+ *
+ * To open the twin itself, at http://localhost:8780:
+ *
+ *      ./gradlew :robot:twin
+ *
+ *   build/twin/libs/run/       the FTC SDK, Pedro Pathing, Panels... (the robot app's libraries)
+ *   build/twin/libs/compile/   android.jar, which the robot code is compiled against
+ *   build/twin/libs/android/   the same Android classes, but calling one does nothing instead of
+ *                              crashing: there is no Android on a computer
+ */
+
+def twinLibs = rootProject.file('build/twin/libs')
+
+tasks.register('twinLibraries', Sync) {
+    group = 'ide'
+    description = 'Exports the libraries the digital twin runs the robot code with.'
+    into(twinLibs)
+
+    into('run') {
+        from(configurations.debugRuntimeClasspath.incoming.artifactView {
+            attributes.attribute(Attribute.of('artifactType', String), 'android-classes-jar')
+            // The team's own modules are compiled by the twin itself, every time a file is saved
+            componentFilter { id -> !(id instanceof ProjectComponentIdentifier) }
+        }.files)
+        // Unpacked AARs can share file names (two telemetry jars, many classes.jar)
+        eachFile { details -> details.name = details.file.absolutePath.md5().take(6) + '-' + details.name }
+    }
+    into('compile') {
+        from(androidComponents.sdkComponents.bootClasspath)
+    }
+    into('android') {
+        from(configurations.androidApis.incoming.artifactView {
+            attributes.attribute(Attribute.of('artifactType', String), 'android-mockable-jar')
+            attributes.attribute(Attribute.of('returnDefaultValues', Boolean), true)
+        }.files)
+    }
+}
+
+tasks.register('twin', Exec) {
+    group = 'application'
+    description = "Open the digital twin: try the robot's code on a pretend robot, at http://localhost:8780."
+    dependsOn('twinLibraries')
+    workingDir = rootProject.projectDir
+    commandLine = [new File(System.getProperty('java.home'), 'bin/java').path, '-Dtwin.libraries.ready=true', 'twin/Twin.java']
+}

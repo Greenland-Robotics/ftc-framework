@@ -21,7 +21,8 @@
  */
 
 // The team's modules, read from source by VS Code instead of as jars
-def sourceFolders = ['robot/src', 'framework/src', 'framework/test', 'sdk/src', 'sdk/test', 'pedro/src', 'examples/general']
+def sourceFolders = ['robot/src', 'framework/src', 'framework/test', 'sdk/src', 'sdk/test', 'pedro/src', 'examples/general',
+                     'twin/engine', 'twin/game']
 
 def root = rootProject.projectDir
 def classpathDir = rootProject.file('.vscode/classpath')

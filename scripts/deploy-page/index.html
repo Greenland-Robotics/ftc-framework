@@ -104,9 +104,12 @@
       <pre id="log"></pre>
     </details>
   </section>
+  <p><a id="home" href="http://localhost:8800" style="color:inherit">← Home page</a></p>
 </main>
 
 <script>
+const home = new URLSearchParams(location.search).get("home");
+if (/^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(home)) document.getElementById("home").href = home;
 const $ = id => document.getElementById(id);
 let name = "the robot";
 let lastState = null;
