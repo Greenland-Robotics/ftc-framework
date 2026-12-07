@@ -1,0 +1,24 @@
+/**
+ * home.gradle
+ *
+ * Opens the home page, with a button for everything (the digital twin, sending code to the robot,
+ * the games, checks), on Windows, macOS or Linux:
+ *
+ *      ./gradlew :robot:home
+ *
+ * Android Studio's "Home page" run configuration runs this. It keeps running until you press Stop.
+ * In the dev container the page starts by itself (.devcontainer/devcontainer.json).
+ */
+tasks.register('home', Exec) {
+    group = 'application'
+    description = 'Opens the home page, with a button for everything.'
+    workingDir = rootProject.projectDir
+
+    // Android Studio comes with Java and adb but doesn't put them on the PATH (see deploy-page.gradle)
+    def javaHome = System.getProperty('java.home')
+    environment 'JAVA_HOME', javaHome
+    doFirst {
+        environment 'DEPLOY_ADB', System.getenv('DEPLOY_ADB') ?: android.adbExecutable.path
+    }
+    commandLine "$javaHome/bin/java", 'scripts/home/Home.java'
+}

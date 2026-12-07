@@ -38,13 +38,41 @@ If it says `brew: command not found`, run the commands Homebrew printed under "N
 2. In VS Code, press `Ctrl+Shift+P`, choose **Git: Clone**, paste the same address as above, and open the folder.
 3. Press `Ctrl+Shift+P` again and choose **Dev Containers: Reopen in Container**. The first time takes several minutes.
 
+## Open the home page
+
+The home page has a button for everything: try your code on a pretend robot, send it to the real one, play, and check your work.
+
+- **Android Studio:** in the drop-down next to the green ▶ at the top, pick **Home page** and press ▶. Leave it running while you work; press the red ■ when you're done.
+- **VS Code on a Mac:** in the **Terminal** app, go to the project's folder and run `./open-workspace`, then go to **http://localhost:8800**.
+- **VS Code on Windows:** run `adb devices` in **Windows PowerShell** (not VS Code's terminal), reopen the project in its container, then go to **http://localhost:8800**.
+
+It opens in your browser. The robot's name is at the top: check that it's yours.
+
+| Press | What it does |
+|---|---|
+| **Try my code** | Drives a pretend robot with your real code. No robot needed |
+| **Send code to the robot** | Puts your code on the real robot |
+| **Hive game**, **Tuning demo**, **All examples** | Press **Start**, wait, then press **Open it** |
+| **Check my code** | Looks for mistakes and shows the file and line. Sends nothing |
+| **Run the tests** | Checks that the robot's building blocks still work |
+| **Something's not working** | More buttons, for fixing problems |
+
+A big button says **Starting...**? Wait until that goes away. The very first time, the pretend robot needs a few minutes and internet. To get back from another page, press **← Home page** at the top or bottom of it.
+
+**No home page?** Android Studio: run **Home page** again. VS Code: **Terminal → Run Task… → Open the home page**, then go to http://localhost:8800.
+
+## Try your code without the robot
+
+1. On the home page, press **Try my code**.
+2. Pick an OpMode, press **INIT**, then **▶ Start**.
+3. Change your code and save it. The pretend robot runs the new code by itself.
+
+Measured something on the real robot? Press **Robot settings** there, type it in and save. Then commit `twin/robot.properties`. [More about the digital twin](twin/README.md).
+
 ## Send code to the robot
 
 1. Turn the robot on and plug a USB cable from your computer into the Control Hub's **USB-C port**.
-2. Open the **Send code to the robot** page:
-   - **Android Studio:** in the drop-down next to the green ▶ at the top, pick **Send code page** and press ▶. Leave it running while you work; press the red ■ when you're done.
-   - **VS Code on a Mac:** in the **Terminal** app, go to the project's folder and run `./open-workspace`, then go to **http://localhost:8770**.
-   - **VS Code on Windows:** run `adb devices` in **Windows PowerShell** (not VS Code's terminal), reopen the project in its container, then go to **http://localhost:8770**.
+2. On the [home page](#open-the-home-page), press **Send code to the robot**.
 3. Press **Send my code to the robot**.
 4. On the Driver Station, pick your OpMode, press **INIT**, then **▶**.
 
@@ -52,7 +80,7 @@ If it says `brew: command not found`, run the commands Homebrew printed under "N
 |---|---|
 | **Can't find** the robot | Follow the steps on the page. Often it's a charge-only cable: try another. |
 | **Your code has a mistake in it** | Fix the file and line it shows, then send again. |
-| No page | Android Studio: run **Send code page** again. VS Code: **Terminal → Run Task… → Open the send-code page**. |
+| No page | Android Studio: run **Home page** again. VS Code: **Terminal → Run Task… → Open the home page**. |
 | The wrong robot's name at the top | That page belongs to another project. Close it, and open the page from this one. |
 
 No cable? Join the robot's Wi-Fi and press **Connect over Wi-Fi** on the page. More help is in the [setup guide](docs/setup.md).
@@ -65,6 +93,7 @@ ftc-framework/
 ├── sdk/                 ← Ready-made parts (Lift, Arm, Roller, ServoPart, Flywheel), gamepads, Auto menu, vision
 ├── framework/           ← The behavior tree framework (sequence, selector, Action, ...)
 ├── pedro/               ← Pedro Pathing: drivetrain config, tuning OpModes, the Drive subsystem
+├── twin/                ← Digital twin: try your code on a pretend robot in the browser
 ├── examples/            ← Examples to learn from and copy into robot/
 ├── docs/                ← Setup guide and licenses
 ├── FtcRobotController/  ← FTC SDK app shell (don't edit)
@@ -82,6 +111,7 @@ ftc-framework/
 | [`pedro/`](pedro/README.md) | `Constants.java` (motor names, odometry, tuned values), the **Pedro Pathing tuning** OpMode, the `Drive` subsystem | When setting up or tuning a robot |
 | [`framework/`](framework/README.md) | The behavior tree building blocks and `Subsystem`. Plain Java, no Android, unit-tested | Only to add new kinds of nodes |
 | [`examples/`](examples/README.md) | A behavior tree demo you can run on a laptop (with a live web view of the tree), and FTC examples (subsystem, Auto, TeleOp) and boilerplates | Never: copy from it |
+| [`twin/`](twin/README.md) | The digital twin: runs your real OpModes on a simulated robot and field, live as you save | `robot.xml` and `robot.properties` when the robot changes; the game once a season |
 | [`docs/`](docs/setup.md) | Setup guide and licenses | Never |
 | `FtcRobotController/` | The FTC Robot Controller app shell | Never |
 | `open-workspace`, [`scripts/`](scripts/bootstrap.sh), [`.devcontainer/`](.devcontainer/) | The dev container and the scripts that set it up. See [setup option A](docs/setup.md#a-vs-code-dev-container-recommended) | Rarely |
@@ -94,6 +124,9 @@ Each folder's README explains what's inside and documents its classes.
 | I want to... | Go to |
 |--------------|-------|
 | Set up my computer and deploy to the robot | [Send code to the robot](#send-code-to-the-robot), in Android Studio or VS Code. Details: [`docs/setup.md`](docs/setup.md) |
+| Find a button for anything | The [home page](#open-the-home-page) |
+| Try my code without the robot | The [digital twin](twin/README.md) |
+| Set up a new season's game | Type `/new-game` in [Claude Code](#using-claude-code) |
 | Write an Auto or TeleOp | Copy a boilerplate from [`examples/ftc/`](examples/ftc/) into [`robot/src/robot/opmode/`](robot/src/robot/opmode/) |
 | Add a mechanism (motors, servos, sensors) | An [sdk part](sdk/README.md#parts) (`Lift`, `Arm`, `Roller`, `ServoPart`, `Flywheel`) registered in [`Robot.java`](robot/src/robot/Robot.java), or your own subsystem in [`robot/src/robot/subsystems/`](robot/src/robot/subsystems/) |
 | Tune a lift, arm or flywheel | The **Tune mechanisms** OpMode: [Tuning](sdk/README.md#tuning). No robot? `./gradlew :examples:tune` |
@@ -112,7 +145,7 @@ Each folder's README explains what's inside and documents its classes.
 2. Set your drive motor names and odometry in [`Constants.java`](pedro/src/pedro/Constants.java), deploy, and run the **Pedro Pathing tuning** OpMode.
 3. Add each mechanism to [`Robot.java`](robot/src/robot/Robot.java): usually one line with an [sdk part](sdk/README.md#parts), e.g. `lift = register(new Lift(hw.motor("lift")).limits(0, 3000));`.
 4. Copy `BoilerplateAuto.java` / `BoilerplateTeleOp.java` from [`examples/ftc/`](examples/ftc/) into `robot/src/robot/opmode/` and build your behavior trees. See the [robot guide](robot/README.md).
-5. Rewrite your repository's README for your robot: keep [Set up your computer](#set-up-your-computer) first, then [Send code to the robot](#send-code-to-the-robot), and add its game, buttons and configuration names. General docs stay here in the framework.
+5. Rewrite your repository's README for your robot: keep [Set up your computer](#set-up-your-computer) first, then [Open the home page](#open-the-home-page) and [Send code to the robot](#send-code-to-the-robot), and add its game, buttons and configuration names. General docs stay here in the framework.
 
 **No robot yet?** Right after cloning, run the hive game simulator: play a match of this season's game (watch the Auto, then drive the TeleOp with the keyboard) and watch the behavior tree react live. In a terminal, run `./gradlew :examples:hive` and open http://localhost:8765, or see [how to run it from VS Code or Android Studio](docs/setup.md#try-it-without-a-robot-the-hive-game).
 

@@ -11,6 +11,8 @@ apply from: '../build.common.gradle'
 apply from: '../build.dependencies.gradle'
 apply from: '../gradle/vscode.gradle'
 apply from: '../gradle/deploy-page.gradle'
+apply from: '../gradle/twin.gradle'
+apply from: '../gradle/home.gradle'
 
 android {
     namespace = 'gcsrobotics.robot'

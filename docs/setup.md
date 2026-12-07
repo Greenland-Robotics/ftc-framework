@@ -43,7 +43,7 @@ The first run takes several minutes; later runs take seconds. When VS Code opens
 2. On Linux you can then run `./open-workspace`. On Windows, open the folder in VS Code and run **Dev Containers: Reopen in Container** from the Command Palette.
 
 ### Deploying from the container
-**The easy way: the "Send code to the robot" page.** It starts with the dev container and opens in your browser at http://localhost:8770 (if it's closed, run the **Open the send-code page** task). It shows whether the robot is found, and one button builds your code, puts it on the robot and starts it. If the code has a mistake, it shows the file and line. It finds the robot over USB or Wi-Fi by itself; set those up once as below.
+**The easy way: the home page.** It starts with the dev container and opens in your browser at http://localhost:8800 (if it's closed, run the **Open the home page** task). Press **Send code to the robot** there. It shows whether the robot is found, and one button builds your code, puts it on the robot and starts it. If the code has a mistake, it shows the file and line. It finds the robot over USB or Wi-Fi by itself; set those up once as below.
 
 The container can't see USB devices itself. Deploy over a USB cable through your computer's own `adb`, or over the Control Hub's Wi-Fi.
 
@@ -70,7 +70,7 @@ If `adb connect` fails, or `Deploy to robot` says the device is *offline*, your 
 ## B. Android Studio
 1. Open Android Studio and go to **File** → **New** → **Project from Version Control**. Paste in the URL and continue.
 2. It may take a few minutes to sync and build. You are ready when the left-hand panel shows `robot`, `framework`, `pedro`, `FtcRobotController` and `Gradle Scripts`.
-3. Plug in your Control Hub, pick **Send code page** in the drop-down next to the green ▶, and press ▶. The **Send code to the robot** page opens in your browser, and one button deploys. Press ■ to stop it.
+3. Plug in your Control Hub, pick **Home page** in the drop-down next to the green ▶, and press ▶. The home page opens in your browser: press **Send code to the robot**. Press ■ to stop it.
 
 It works on Windows and macOS with nothing else installed: it uses Android Studio's own Java and `adb`. If another project's page is already open, this one gets the next address (http://localhost:8771), so check the robot's name at the top. You can also pick **robot** in the drop-down and press ▶ to deploy without the page.
 
@@ -130,6 +130,8 @@ All under **Terminal** → **Run Task…**, in or out of the container:
 
 | Task | What it does |
 |------|--------------|
+| **Open the home page** | One page with a button for everything, at http://localhost:8800. In the dev container it starts by itself |
+| **Open the digital twin** | Runs your real code on a pretend robot at http://localhost:8780, live as you save (see [`twin/`](../twin/README.md)). It normally starts with the dev container |
 | **Build** (`Ctrl/Cmd+Shift+B`) | Compiles the Robot Controller app |
 | **Connect to Control Hub (Wi-Fi)** | Connects `adb` to a Control Hub whose Wi-Fi network you have joined (not needed over USB) |
 | **Deploy to robot** | Installs the app on the connected Control Hub/phone and starts it |
@@ -139,6 +141,7 @@ All under **Terminal** → **Run Task…**, in or out of the container:
 | **Run examples** | Every laptop example (behavior tree basics, hive game, tuning demo) in one page at http://localhost:8765, picked from a drop-down (see [`examples/`](../examples/README.md#running-the-behavior-tree-visualizer)) |
 | **Run tuning demo** | The sdk's auto-tuner on a simulated lift, arm or flywheel (see [Tuning](../sdk/README.md#tuning)) |
 | **Run hive game** | Drive a simulated robot through this season's game with the keyboard at http://localhost:8765 (see [above](#try-it-without-a-robot-the-hive-game)) |
+| **Get the digital twin's libraries again** | If the digital twin won't start |
 | **Refresh VS Code classpath** | Updates VS Code's view of the libraries |
 | **Clean** | Deletes build outputs |
 

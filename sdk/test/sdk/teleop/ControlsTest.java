@@ -40,6 +40,61 @@ class ControlsTest {
     }
 
     @Test
+    void stickCurveIsGentleForSmallMovesAndFullAtTheEnd() {
+        DriveControls drive = new DriveControls(gamepad).stickCurve(2, 0.1);
+        assertEquals(0, drive.forward(), 1e-9);
+        assertEquals(0, drive.turn(), 1e-9);
+        gamepad.axes.put(Controller.Axis.LEFT_Y, 0.5);
+        gamepad.axes.put(Controller.Axis.RIGHT_X, 0.5);
+        assertEquals(0.1 + 0.9 * 0.25, drive.forward(), 1e-9);
+        assertEquals(-(0.1 + 0.9 * 0.25), drive.turn(), 1e-9);
+        gamepad.axes.put(Controller.Axis.LEFT_Y, -1.0);
+        gamepad.axes.put(Controller.Axis.RIGHT_X, 1.0);
+        assertEquals(-1, drive.forward(), 1e-9);
+        assertEquals(-1, drive.turn(), 1e-9);
+    }
+
+    @Test
+    void stickCurveKeepsTheDirection() {
+        DriveControls drive = new DriveControls(gamepad).stickCurve(3, 0.05);
+        gamepad.axes.put(Controller.Axis.LEFT_Y, 0.6);
+        gamepad.axes.put(Controller.Axis.LEFT_X, -0.2);
+        assertEquals(3, drive.forward() / drive.strafe(), 1e-9);
+    }
+
+    @Test
+    void easeInSpeedsUpSmoothlyAndStopsRightAway() {
+        FakeClock clock = new FakeClock();
+        DriveControls drive = new DriveControls(gamepad, clock).easeIn(0.5);
+        assertEquals(0, drive.forward(), 1e-9);
+        assertEquals(0, drive.turn(), 1e-9);
+        gamepad.axes.put(Controller.Axis.LEFT_Y, 1.0);
+        gamepad.axes.put(Controller.Axis.RIGHT_X, -1.0);
+        for (int i = 1; i <= 10; i++) {
+            clock.advance(50);
+            assertEquals(i / 10.0, drive.forward(), 1e-9);
+            assertEquals(0, drive.strafe(), 1e-9);
+            assertEquals(i / 10.0, drive.turn(), 1e-9);
+        }
+        gamepad.axes.put(Controller.Axis.LEFT_Y, -1.0);    // Turning around eases in again
+        clock.advance(50);
+        assertEquals(-0.1, drive.forward(), 1e-9);
+        gamepad.axes.put(Controller.Axis.LEFT_Y, 0.0);
+        gamepad.axes.put(Controller.Axis.RIGHT_X, 0.0);
+        assertEquals(0, drive.forward(), 1e-9);
+        assertEquals(0, drive.turn(), 1e-9);
+    }
+
+    @Test
+    void easeInStartsGentlyAfterAPause() {
+        FakeClock clock = new FakeClock();
+        DriveControls drive = new DriveControls(gamepad, clock).easeIn(0.5);
+        gamepad.axes.put(Controller.Axis.LEFT_Y, 1.0);
+        clock.advance(5000);
+        assertEquals(0.1, drive.forward(), 1e-9);
+    }
+
+    @Test
     void slowModeWhileTheBumperIsHeld() {
         DriveControls drive = new DriveControls(gamepad);
         gamepad.axes.put(Controller.Axis.LEFT_Y, 1.0);

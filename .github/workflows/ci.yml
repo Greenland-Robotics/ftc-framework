@@ -25,6 +25,13 @@ jobs:
         # :examples:compileJava also checks that the sdk outside sdk/ftc stays plain Java
         run: ./gradlew --console=plain :framework:test :sdk:testDebugUnitTest :examples:compileJava :robot:assembleDebug
 
+      - name: Every Gradle task can be clicked
+        run: java scripts/home/Home.java --check
+
+      - name: Press INIT on every OpMode in the digital twin
+        # A hardware name missing here? Add the device to twin/robot.xml
+        run: java twin/Twin.java --check
+
       - name: Compile the FTC examples
         # Install the examples into robot/ the way the README describes, then compile. They go in
         # under their own names (ExampleIntake, robot.exampleIntake), next to the drive that every

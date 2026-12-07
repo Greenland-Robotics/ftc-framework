@@ -74,5 +74,31 @@ $end = (Get-Date).AddMinutes(2)
 do { Start-Sleep 2; $again = Get-Content $log -Raw } until ($again -match 'BUILD \w+' -or (Get-Date) -gt $end)
 Check ($again -match 'Already running: http://localhost:8770' -and $again -match 'BUILD SUCCESSFUL') "a second run opens the same page: $again"
 Get-NetTCPConnection -LocalPort 8770 -State Listen | ForEach-Object { Stop-Process -Id $_.OwningProcess -Force }
+
+# 4. The home page starts the digital twin and the send-code page
+function Get-Home { try { Invoke-RestMethod 'http://localhost:8800/api/status' } catch { $null } }
+function Wait-Home($what, $test) {
+    $end = (Get-Date).AddMinutes(8)
+    while ((Get-Date) -lt $end) {
+        $script:status = Get-Home
+        if ($status -and (& $test)) { Write-Host "ok: $what"; return }
+        Start-Sleep 1
+    }
+    Get-Content $homeLog
+    throw "FAILED: $what`n$($status | ConvertTo-Json -Depth 5)"
+}
+function Get-Runs { ([regex]::Matches(($status.pages | Where-Object id -eq twin).log, 'Running your latest code')).Count }
+$homeLog = "$env:TEMP\home-$(Get-Random).log"
+Start-Process cmd -ArgumentList '/c', ".\gradlew.bat --console=plain :robot:home > `"$homeLog`" 2>&1" -WindowStyle Hidden | Out-Null
+Wait-Home 'the home page has the send-code page and the twin' { @($status.pages | Where-Object url).Count -eq 2 }
+Wait-Home "the twin runs the robot's code" { (Get-Runs) -ge 1 }
+Add-Content 'robot\src\robot\Robot.java' '// saved'
+Wait-Home 'saving a file runs the new code' { (Get-Runs) -ge 2 }
+Invoke-RestMethod 'http://localhost:8800/api/press' -Method Post -Body 'hive' | Out-Null
+Wait-Home 'the Hive game starts' { $status.play.url -and $status.play.state -eq 'running' }
+Get-NetTCPConnection -LocalPort 8800 -State Listen | ForEach-Object { Stop-Process -Id $_.OwningProcess -Force }
+Start-Sleep 5
+Check (-not (Get-NetTCPConnection -LocalPort 8780, 8770 -State Listen -ErrorAction SilentlyContinue)) 'the pages stop with the home page'
+Get-NetTCPConnection -LocalPort 8765 -State Listen -ErrorAction SilentlyContinue | ForEach-Object { Stop-Process -Id $_.OwningProcess -Force }
 Write-Host 'All passed'
 exit 0
