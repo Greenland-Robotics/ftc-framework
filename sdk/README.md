@@ -209,6 +209,8 @@ protected DriveControls driveControls() {
 }
 ```
 
+Robot feels touchy? Add `.stickCurve(2, 0.06)`: small stick movements get gentler, and a full stick is still full power. Add `.easeIn(0.5)` to speed up smoothly: a sudden full stick takes half a second to reach full power, and letting go cuts the power right away. Try numbers in the [digital twin](../twin/README.md) first.
+
 [`MatchClock`](src/sdk/teleop/MatchClock.java) counts down the 2:00 TeleOp. In a TeleOp, `timeLeft()` reads it, and `onEndgame()` runs once at `endgameSeconds()` left (default 30; it buzzes both gamepads). A binding can watch the clock like a button:
 
 ```java

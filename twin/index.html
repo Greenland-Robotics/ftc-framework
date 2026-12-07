@@ -28,6 +28,8 @@
   main { display: grid; grid-template-columns: minmax(320px, 1fr) minmax(300px, 400px); gap: 14px; padding: 14px 16px; max-width: 1500px; margin: 0 auto; }
   @media (max-width: 760px) { main { grid-template-columns: minmax(0, 1fr); } }
   main > div { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+  /* In a narrow window, what the code says and the servos go above the field, where you can see them */
+  @media (max-width: 760px) { main > div { display: contents; } .station { order: -3; } .card:has(#telemetry) { order: -2; } #servoCard { order: -1; } }
   .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; min-width: 0; }
   button, select { font: inherit; color: var(--text); background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 7px 12px; min-height: 38px; cursor: pointer; }
   button:hover:not(:disabled) { border-color: var(--main); } button:disabled { opacity: .45; cursor: default; }
@@ -197,10 +199,12 @@ async function pickOpMode() {
   setKeysPad(o.auto || isTool(o) ? 1 : Number(recall('keys', 2)), false);
   $('about').textContent = await fetch('/about-opmode?' + o.class).then(r => r.text()).catch(() => '') || 'No description. Add a /** comment */ above the class to say what the buttons do.';
 }
-$('opmode').onchange = () => { if (state && state.phase !== 'stopped') post('stop'); pickOpMode(); };
+let ran = null;   // The OpMode whose telemetry is showing; null after the page loads
+$('opmode').onchange = () => { ran = ran || ''; if (state && state.phase !== 'stopped') post('stop'); pickOpMode(); $('field').focus({preventScroll: true}); };
+function init() { ran = $('opmode').value; return post('init ' + ran); }
 function go() {
   clearError();
-  if (!state || state.phase === 'stopped') post('init ' + $('opmode').value);
+  if (!state || state.phase === 'stopped') init();
   else post(state.phase === 'init' ? 'start' : 'stop');
 }
 function clearError() { $('error').hidden = true; delete $('error').dataset.sticky; }
@@ -209,7 +213,7 @@ async function again() {
   clearError();
   const wasOn = state && state.phase !== 'stopped';
   await post('reset');
-  if (wasOn) post('init ' + $('opmode').value);
+  if (wasOn) init();
   $('field').focus({preventScroll: true});
 }
 $('again').onclick = again;
@@ -316,7 +320,8 @@ function show() {
   if (document.activeElement !== $('alliance')) $('alliance').value = state.alliance;
   if (state.error) { $('error').replaceChildren(el('b', state.error.startsWith('There\'s no OpMode') ? 'Pick another OpMode' : 'The OpMode stopped with an error'), state.error); $('error').hidden = false; }
   else if (!$('error').dataset.sticky) $('error').hidden = true;
-  const text = state.telemetry.join('\n') || (state.phase === 'stopped' ? 'Pick an OpMode and press INIT.' : '');
+  const picked = $('opmode').value, other = state.phase === 'stopped' && ran !== null && ran !== picked;
+  const text = other ? `Press INIT, then ▶ Start, to run ${picked}.` : state.telemetry.join('\n') || (state.phase === 'stopped' ? 'Pick an OpMode and press INIT.' : '');
   if ($('telemetry').textContent !== text) $('telemetry').textContent = text;
   const total = Object.values(state.score).reduce((a, b) => a + b, 0);
   $('score').innerHTML = '';

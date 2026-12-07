@@ -21,7 +21,7 @@ All in the `Greenland-Robotics` GitHub org:
 
 The students are 5th and 6th graders. Anything they touch (Driver Station names, telemetry text, error messages, the deploy page) should be plain language they can act on without a mentor.
 
-## How we got here (2026-12-02)
+## How we got here (since 2026-12-02)
 
 1. **Hilda bootstrap** (Hilda-2027 PR #1, branch `claude/robot-bootstrap-hive-f971c1`):
    - hive field symmetry (`ROTATE`);
@@ -35,8 +35,9 @@ The students are 5th and 6th graders. Anything they touch (Driver Station names,
 4. **Servo test** OpMode: template #9, Tobor #1, Hilda #2.
 5. **USB deploy** (`scripts/deploy-usb.sh`, task **Deploy to robot (USB)**): template #10, Tobor #2, Hilda #3.
 6. **"Send code to the robot" page** (`scripts/deploy-page/`, http://localhost:8770, starts with the dev container), and Pedro's `Tuning` OpMode renamed **Pedro Pathing tuning**: template #11, Tobor #3, Hilda #4.
+7. **Digital twin and home page** (`twin/`, `scripts/home/`), and gentler driving in `DriveControls` (`stickCurve`, `easeIn`): template #16, Tobor #9, Hilda #10. Hilda's **Hive TeleOp** became robot-centric; **Hive TeleOp (field-centric)** keeps the old way.
 
-Since step 4, every template change has gone to all three repos with the same PR, each merged after its CI passed. Hilda's long-running PR #1 picks the changes up when the owner merges `main` into it.
+Since step 4, every template change has gone to all three repos with the same PR, each merged after its CI passed.
 
 ## The code: modules and where things go
 
@@ -90,7 +91,7 @@ When unsure, ask the user. Say which repos you'd change and why.
 4. **Apply it to each robot**, branched from its own up-to-date `main`. Check first with `git apply --check`. Robot repos made earlier have older docs, so a README hunk may not apply. Apply the rest with `--exclude=<file>`, then make the same edit by hand in that repo's wording. Make sure no robot-specific file gets overwritten.
 5. **Push and open one PR per repo**, with the same title and body. The body says what changed, why, and exactly how it was tested, including what wasn't tested (for example "not run on a robot").
 6. **Merge only after that repo's CI passes, and only when the user has asked to merge.** Auto-merge is off and `main` has no required checks, so wait for each run (for example a single background `gh run watch <id> --exit-status`), then `gh pr merge <n> --merge --delete-branch`. Merge commits, not squash, match the repos' history. Confirm the file is on `main` afterwards.
-7. **Tell the user to pull `main`** into any open feature branch (such as Hilda PR #1), and to **Rebuild Container** if `.devcontainer/` changed.
+7. **Tell the user to pull `main`** into any open feature branch, and to **Rebuild Container** if `.devcontainer/` changed.
 
 For a one-robot change, do steps 1, 2, 5 and 6 in that robot's repo only.
 
@@ -123,6 +124,13 @@ It prints `#### ALL STEPS PASSED for <repo>`. Run it in the background; it takes
 **Unit tests** live in `framework/test` and `sdk/test` (JUnit 5, with fakes like `sdk.FakeMotor`). New sdk code gets a test there.
 
 **The digital twin** (`twin/`, http://localhost:8780, `./gradlew :robot:twin`) runs the robot's real OpModes, FTC SDK and Pedro Pathing on a simulated robot and field, and reloads when a file is saved. Try TeleOp and Auto changes there first; `java twin/Twin.java --check` presses INIT on every OpMode. `twin/robot.xml`, `twin/robot.properties` and `twin/game/` belong to one robot or season: never overwrite them when copying a template change to a robot. A new device in `Robot.java` also goes in that robot's `twin/robot.xml`. The `new-game` skill sets up a new season.
+
+How to use the twin when you change something:
+- **Robot behavior goes in the robot's code; the twin only shows whether it works.** Gentler sticks, speed limits, driving directions, servo positions and the like go in `sdk/`, `pedro/` or `robot/`, where the real robot runs them too. Never change the twin (its page, keyboard, gamepads or physics) to make the robot drive or feel better: the real robot wouldn't get it. Example: less touchy sticks are `DriveControls.stickCurve` and `easeIn` in the sdk, used by the TeleOp.
+- **Change the twin only to match the real robot or to make the page easier to use.** A measured number goes in `twin/robot.properties`. If the twin and the robot disagree, the robot is right.
+- **Prove a change with numbers, before and after.** Run the real OpMode in the twin, push the same buttons and sticks with the old and the new code, and compare (speed at each stick position, how far a quick tap moves it, where an Auto ends). The page's own commands can be scripted: `POST /do` with `init <OpMode>`, `start`, `stop`, `reset`, `place <x> <y> <degrees>` or `pad <1 or 2> <lx> <ly> <rx> <ry> <lt> <rt> <buttons>` (up on a stick is negative), and read `/events`.
+- **Try it the way a student would too:** pick the OpMode on the page, press INIT and ▶ Start, and use the keyboard. A key is always a full stick, so test part-way pushes with a gamepad, the stick on the page, or a script.
+- **Then say what still needs the real robot.** Friction, coasting and anything marked as a guess in `robot.properties` are only estimates, so feel and tuned numbers get a last check on the robot.
 
 **The hive simulator** (`./gradlew :examples:hive`, http://localhost:8765) runs the sdk parts with pretend motors, which is handy for behavior changes without a robot.
 
