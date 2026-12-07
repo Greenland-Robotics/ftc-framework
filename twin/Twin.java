@@ -386,7 +386,8 @@ public class Twin {
         Path folder = Files.createDirectories(OUT.resolve("native"));
         Path to = folder.resolve(System.mapLibraryName("RobotCore"));
         Path from = Path.of(System.getProperty("java.home"), WINDOWS ? "bin" : "lib", System.mapLibraryName("prefs"));
-        Files.copy(from, to, StandardCopyOption.REPLACE_EXISTING);
+        // Windows can't replace it while the last robot app is still letting go of it
+        if (!Files.exists(to) || Files.size(to) != Files.size(from)) Files.copy(from, to, StandardCopyOption.REPLACE_EXISTING);
         return folder;
     }
 

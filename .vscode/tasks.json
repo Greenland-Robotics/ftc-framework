@@ -5,7 +5,7 @@
       "label": "Open the home page",
       "detail": "One page with a button for everything: try your code, send it to the robot, play, check. http://localhost:8800",
       "type": "shell",
-      "command": "if [ -f /.dockerenv ]; then (setsid nohup java scripts/home/Home.java > /tmp/home.log 2>&1 < /dev/null &) ; sleep 4; cat /tmp/home.log; else ./gradlew :robot:home; fi",
+      "command": "if [ -f /.dockerenv ]; then sh scripts/home/start.sh; else ./gradlew :robot:home; fi",
       "windows": { "command": ".\\gradlew.bat :robot:home" },
       "problemMatcher": []
     },

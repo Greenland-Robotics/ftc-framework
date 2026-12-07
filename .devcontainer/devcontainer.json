@@ -35,7 +35,7 @@
   },
 
   // Start the home page, the send-code page and the digital twin in the background every time the container starts
-  "postStartCommand": "setsid nohup java scripts/home/Home.java > /tmp/home.log 2>&1 < /dev/null &",
+  "postStartCommand": "sh scripts/home/start.sh",
 
   // Download dependencies and generate the Java project VS Code loads (gradle/vscode.gradle).
   // As an onCreateCommand it finishes before VS Code starts its Java extension, which would
