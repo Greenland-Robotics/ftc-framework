@@ -54,7 +54,7 @@ robot ──► pedro ──► sdk ──► framework
 | `examples/` | | Copy-from examples, past seasons and the hive game simulator. Never built into the app, but compiled by CI. |
 | `scripts/`, `.devcontainer/`, `.vscode/`, `open-workspace` | | Dev container, deploy script and page, VS Code tasks. |
 
-Each module's README documents its classes. **The root README is different in each repo:** a robot's is about that robot (sending code, buttons, configuration names, the game), and general docs live in the template's. The "Send code to the robot" section is the same in all of them, so change it everywhere. Update a robot's README when its buttons or hardware change.
+Each module's README documents its classes. **The root README is different in each repo:** a robot's is about that robot (sending code, buttons, configuration names, the game), and general docs live in the template's. "Set up your computer" (one section per environment) always comes first, then "Send code to the robot". Both are nearly the same in every repo, so change them everywhere. Update a robot's README when its buttons or hardware change.
 
 Rules the code follows:
 - **No `while` loops or `sleep()` in behaviors or `runLoop()`.** The base classes run the loop; use `delay`, `waitUntil` and behaviors.
