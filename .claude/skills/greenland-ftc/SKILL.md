@@ -14,12 +14,27 @@ Students are in 5th and 6th grade. Anything they see (Driver Station names, tele
 
 | Change | Where |
 |---|---|
-| Hardware names, directions, tuned numbers, buttons, Autos, this year's game | That robot's repo only |
-| New hardware support, sdk parts, simulators, tools, CI, general docs | Useful every year: the robot first, then the framework |
+| Hardware names, directions, tuned numbers, buttons, Autos, this year's game | That robot's repo only. **Never the framework** |
+| New hardware support, sdk parts, simulators, tools, CI, general docs | The framework **and** every robot of this season |
 
-Unsure? Ask, and say which repos you would change.
+Working in a robot's repo, ask of every change: would next year's robot want this? If part of it, split that part out. Unsure? Ask the user, and say which repos you would change.
 
-**Moving a change between repos:** they share no git history, so no merges. Give the shared part its own commit, then `git cherry-pick -x` it in a clone of the other repo (README, "Share a change with every robot"). READMEs usually conflict: keep the target's and redo the edit in its words. Never overwrite a robot's `Constants.java`, `Robot.java`, `twin/robot.xml`, `twin/robot.properties` or `twin/game/`.
+### Keeping the repos in sync
+
+They share no git history, so GitHub can't sync them and `git merge` conflicts on everything. Copy commits instead:
+
+1. In the robot's repo, put the generic part in **its own commit**, with no robot or season names in it.
+2. **Open a PR against `ftc-framework` too**, in the same piece of work: in a fresh clone, branch from `main`, fetch the robot's branch and `git cherry-pick -x <commit>`. Commands: the framework's README, "Share a change with every robot".
+3. Do the same for this season's other robots. Link the PRs to each other.
+4. READMEs usually conflict: keep the target's and redo the edit in its words. Never overwrite a robot's `Constants.java`, `Robot.java`, `twin/robot.xml`, `twin/robot.properties` or `twin/game/`.
+
+A change that starts in the framework goes to this season's robots the same way.
+
+## Use the sdk first
+
+Before writing a mechanism, look in `sdk/README.md`. Build with its parts (`Lift`, `Arm`, `Roller`, `ServoPart`, `Flywheel`, `MotorPair`, `DriveControls`) and behaviors, not raw motors and hand-written PID. They are tested and work in the twin, and **Tune mechanisms** tunes the lifts, arms and flywheels.
+
+Something missing? If any robot could use it, add it to the sdk with a test and send it to the framework. Don't leave a generic helper in one robot's `robot/subsystems/`.
 
 ## Where code goes
 
