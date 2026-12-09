@@ -241,7 +241,7 @@ robot ──► pedro ──► sdk ──► framework
 
 ## Using Claude Code
 
-This repo comes with a [Claude Code](https://claude.com/claude-code) skill, [`greenland-ftc`](.claude/skills/greenland-ftc/SKILL.md). It tells Claude how the team's repos fit together, whether a change belongs in the template and every robot or in this robot only, how to test it, and how to open the pull requests. It's also a good read for mentors.
+This repo comes with a [Claude Code](https://claude.com/claude-code) skill, [`greenland-ftc`](.claude/skills/greenland-ftc/SKILL.md). It tells Claude how the team's repos fit together, whether a change belongs in this robot only or in the framework for every year, how to test it, and how to open the pull requests. It's also a good read for mentors.
 
 To use it, open Claude Code in this repo's folder (in a terminal, `cd` into the repo and run `claude`; or open the folder in the Claude desktop app's Code tab or the VS Code extension). Then either:
 - **Just ask.** Describe the change, for example *"add a second intake servo"* or *"should the new climber go in the template?"*. Claude loads the skill on its own when the task is about this code.
