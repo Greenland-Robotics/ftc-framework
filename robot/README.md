@@ -9,7 +9,7 @@ Code lives in [`src/robot/`](src/robot/):
 |------|----------------|
 | [`Robot.java`](src/robot/Robot.java) | Builds the robot from its subsystems. **The only place that uses the hardware map** |
 | [`subsystems/`](src/robot/subsystems/) | Your own season subsystems: usually [sdk parts](../sdk/README.md) wrapped in the game's words (`Scorer.scoreBasket()`) |
-| [`opmode/`](src/robot/opmode/) | Your Autos and TeleOps. Start by copying a boilerplate from [`examples/ftc/`](../examples/ftc/) |
+| [`opmode/`](src/robot/opmode/) | Your Autos and TeleOps. **Generic TeleOp** is ready to drive: add your buttons to it, or copy a boilerplate from [`examples/ftc/`](../examples/ftc/) |
 | [`control/`](src/robot/control/) | The OpMode base classes (you extend them; you rarely edit them), the **Drive test** OpMode (check a new drivetrain's motor directions), the **Servo test** OpMode (find servo positions) and the **Tune mechanisms** OpMode |
 
 Examples and boilerplates to copy from are in [`examples/ftc/`](../examples/ftc/). The behavior tree building blocks (`sequence`, `selector`, `Action`...) are documented in [`framework/README.md`](../framework/README.md).
