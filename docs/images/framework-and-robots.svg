@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 300" width="960" height="300" font-family="Helvetica, Arial, sans-serif" role="img" aria-label="The framework is copied to make each robot. Changes that help every year are cherry-picked back">
+<rect width="960" height="300" rx="14" fill="#f4f7fb"/>
+<rect x="30" y="70" width="250" height="160" rx="12" fill="#fff" stroke="#1f6feb" stroke-width="2.5"/>
+<text x="155" y="125" font-size="22" font-weight="700" fill="#1f6feb" text-anchor="middle">ftc-framework</text>
+<text x="155" y="158" font-size="15" font-weight="400" fill="#1b2733" text-anchor="middle">The starting point</text>
+<text x="155" y="180" font-size="15" font-weight="400" fill="#1b2733" text-anchor="middle">for every robot, every year</text>
+<rect x="660" y="24" width="270" height="76" rx="12" fill="#fff" stroke="#1a7f4b" stroke-width="2"/>
+<text x="795" y="57" font-size="18" font-weight="700" fill="#1a7f4b" text-anchor="middle">Hilda-2027</text>
+<text x="795" y="81" font-size="14" font-weight="400" fill="#1b2733" text-anchor="middle">Write robot code here</text>
+<rect x="660" y="112" width="270" height="76" rx="12" fill="#fff" stroke="#1a7f4b" stroke-width="2"/>
+<text x="795" y="145" font-size="18" font-weight="700" fill="#1a7f4b" text-anchor="middle">Tobor-2027</text>
+<text x="795" y="169" font-size="14" font-weight="400" fill="#1b2733" text-anchor="middle">Write robot code here</text>
+<rect x="660" y="200" width="270" height="76" rx="12" fill="#fff" stroke="#1a7f4b" stroke-width="2" stroke-dasharray="6 5"/>
+<text x="795" y="233" font-size="18" font-weight="700" fill="#1a7f4b" text-anchor="middle">Next year&#8217;s robot</text>
+<text x="795" y="257" font-size="14" font-weight="400" fill="#1b2733" text-anchor="middle">Starts with everything shared</text>
+<path d="M296 120H642m-9 -8l9 8l-9 8" stroke="#1f6feb" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="469" y="82" font-size="17" font-weight="700" fill="#1f6feb" text-anchor="middle">Use this template</text>
+<text x="469" y="104" font-size="14" font-weight="400" fill="#1b2733" text-anchor="middle">Once for each new robot</text>
+<path d="M642 180H296m9 -8l-9 8l9 8" stroke="#b88900" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="469" y="208" font-size="17" font-weight="700" fill="#8a6600" text-anchor="middle">Cherry-pick</text>
+<text x="469" y="230" font-size="14" font-weight="400" fill="#1b2733" text-anchor="middle">Only what helps every year: new hardware,</text>
+<text x="469" y="249" font-size="14" font-weight="400" fill="#1b2733" text-anchor="middle">sdk parts, simulators, fixes</text>
+</svg>

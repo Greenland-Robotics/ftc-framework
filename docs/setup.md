@@ -1,6 +1,6 @@
 # Setup
 
-Get from zero to deploying code on your robot. Pick **one** way to work:
+Get from zero to deploying code on your robot. Pick **one** way to work. You don't need the others:
 
 | | What you install | Best for |
 |---|---|---|
@@ -8,8 +8,8 @@ Get from zero to deploying code on your robot. Pick **one** way to work:
 | **[B. Android Studio](#b-android-studio)** | Android Studio | Teams already using Android Studio |
 | **[C. VS Code without a container](#c-vs-code-without-a-container)** | JDK, Android SDK, VS Code | People who want everything installed locally |
 
-First, create your repository:
-1. On the main GitHub page for this repo, click **Use this template** → **Create a new repository** (or click **Fork**). Give it a name.
+First, create your robot's repository. Robot code goes there, not in the framework ([why](https://github.com/Greenland-Robotics/ftc-framework#make-this-years-robot)):
+1. On [the framework's GitHub page](https://github.com/Greenland-Robotics/ftc-framework), click **Use this template** → **Create a new repository**. Name it after the robot and the year, like `Hilda-2027`.
 2. Click the green **Code** button on *your* new repository and copy the URL.
 
 Once you're set up, try the **[hive game simulator](#try-it-without-a-robot-the-hive-game)**: drive a simulated robot through this season's game with the keyboard and watch its behavior tree live. No robot needed.
@@ -22,10 +22,10 @@ Java, the Android SDK and `adb` all live inside a container, so your computer on
 
 ### macOS
 ```bash
-git clone <your repository URL> ~/src/ftc-framework
+git clone <your repository URL> ~/src/my-robot
 ```
 ```bash
-cd ~/src/ftc-framework && ./open-workspace
+cd ~/src/my-robot && ./open-workspace
 ```
 
 `./open-workspace` runs [`scripts/bootstrap.sh`](../scripts/bootstrap.sh), which installs anything missing (asking first): Homebrew, Rosetta on Apple Silicon, [Colima](https://github.com/abiosoft/colima) (a small VM that runs the container), the Docker CLI, VS Code and its Dev Containers extension. It then starts the VM, downloads the container image, and opens VS Code inside the container.
