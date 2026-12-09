@@ -18,7 +18,7 @@ All classes are in the `pedro` package, in [`src/pedro/`](src/pedro/).
 3. Run the **Pedro Pathing tuning** OpMode and work through the tuners in order, following the tuning guide on the [Pedro Pathing website](https://pedropathing.com).
 4. Copy each tuned value into `Constants.java`.
 
-Build paths with the [Pedro Pathing Visualizer](https://visualizer.pedropathing.com) and paste the generated code into your Auto's `Paths` class.
+Draw paths with [Plan a path](../twin/README.md#plan-a-path) in the digital twin. It writes the Auto for you.
 
 ---
 

@@ -53,7 +53,7 @@ public class ExampleAuto extends AutoBase {
         telemetry.addData("Pose", robot.drive.pose());
     }
 
-    /** Paths for this Auto. Generate curves with https://visualizer.pedropathing.com */
+    /** Paths for this Auto. Or draw them: "Plan a path" in the digital twin */
     static class Paths {
         static final Pose START = new Pose(26, 128, Math.toRadians(-38));
         static final Pose GOAL = new Pose(66, 97, Math.toRadians(-38));

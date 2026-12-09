@@ -51,12 +51,13 @@ Rules:
 - No `while` loops or `sleep()` in behaviors or `runLoop()`: use `delay`, `waitUntil` and behaviors.
 - OpModes have `///@author <name>` above `@TeleOp` / `@Autonomous`.
 - `driver` (gamepad 1) drives, `operator` (gamepad 2) runs mechanisms. Stick up is positive.
+- Auto paths are drawn with **Plan a path** in the twin (`twin/README.md`). Add mechanisms in `routine()`; leave the part between the `path planner` marks to the page.
 - A new Gradle task needs a button in `TOOLS` in `scripts/home/Home.java`.
 - Robot behavior goes in the robot's code, never in the twin. Change the twin only to match the real robot or to make its page easier to use.
 
 ## Docs
 
-Say each thing once and link to it. Setup steps live only in `docs/setup.md`. The README links there first, then covers everyday work. A robot's README is about that robot. Update docs in the same PR as the code.
+Say each thing once and link to it. In the framework, setup steps live only in `docs/setup.md`. Its README links there first, then covers everyday work. A robot's README is about that robot. Update docs in the same PR as the code.
 
 ## Shipping
 

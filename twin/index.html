@@ -89,6 +89,7 @@
     <div class="card station">
       <select id="opmode" aria-label="OpMode"></select>
       <button id="go" class="big">INIT</button>
+      <button id="planButton" aria-pressed="false" title="Draw a path on the field and save it as an Auto">Plan a path</button>
       <button id="again" title="Stop, put the field back, and INIT again (Enter)">Reset field</button>
       <div class="clock" id="clock">0:00</div>
     </div>
@@ -101,7 +102,16 @@
         <label><input type="checkbox" id="snap" checked> Put the robot where the Auto starts</label>
       </div>
       <div class="under" id="untold" hidden>Nobody told the code where the robot is, so it counts from (0, 0). That's normal for a TeleOp with no Auto before it.</div>
-      <div class="under"><span>Drag the robot to move it. Scroll on it, or Shift-drag, to turn it.</span><span class="space"></span><span id="where"></span></div>
+      <div class="under"><span id="dragHelp">Drag the robot to move it. Scroll on it, or Shift-drag, to turn it.</span><span class="space"></span><span id="where"></span></div>
+    </div>
+    <div class="card" id="planCard" hidden>
+      <h2>Plan a path</h2>
+      <div class="small"><b>Click</b> the field to add a point. <b>Drag</b> a point to move it, the dot on its nose to turn the robot, or a white dot to bend the path. The robot stops at every point. Draw it for the alliance you see: the code flips it for the other one.</div>
+      <div id="planPoints"></div>
+      <div class="problem" id="planProblem" role="status"></div>
+      <div class="fields"><label>Name <input id="planName" size="18" maxlength="31" placeholder="Left side"></label> <button id="planSave">Save as an Auto</button> <button id="planNew">Start a new path</button> <select id="planOpen" aria-label="Open a saved path"></select></div>
+      <div class="small" id="planSaid" role="status"></div>
+      <details><summary>The code</summary><button id="planCopy">Copy</button><pre id="planCode"></pre></details>
     </div>
     <div class="card">
       <div class="pads" id="pads"></div>
@@ -134,7 +144,7 @@ const remember = (key, value) => { try { localStorage.setItem('twin.' + key, val
 const recall = (key, otherwise) => { try { return localStorage.getItem('twin.' + key) ?? otherwise; } catch (e) { return otherwise; } };
 const home = new URLSearchParams(location.search).get('home');
 if (/^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(home)) $('home').href = home;
-let about = null, state = null, repo = '';
+let about = null, state = null, repo = '', wanted = '';     // wanted: the OpMode to pick once its new code is running
 
 /** Tools for setting up the robot, which use gamepad 1. */
 const isTool = o => /tuning|pedro/i.test(o.group);
@@ -172,7 +182,8 @@ events.addEventListener('about', e => {
     g.append(...about.opModes.filter(test).map(o => el('option', o.name)));
     return g;
   }).filter(g => g.children.length));
-  if (about.opModes.some(o => o.name === picked)) $('opmode').value = picked;
+  for (const name of [picked, wanted]) if (about.opModes.some(o => o.name === name)) $('opmode').value = name;
+  if ($('opmode').value === wanted) wanted = '';
   pickOpMode();
   $('unsupported').replaceChildren(...about.unsupported.map(n => el('div', `"${n}": the twin can't pretend to be this device, so code that uses it stops at INIT.`, 'guess')));
   showSettings();
@@ -415,6 +426,7 @@ function draw() {
   const r = robotShape(state.robot); paint(state.alliance === 'red' ? '#c8372d' : '#2463c9', '#fff', 4);
   path([r.at(r.l - 1, 0), r.at(r.l - 6, 4), r.at(r.l - 6, -4)]); paint('#fff');
   state.held.forEach(([size, c], i) => { const p = r.at(-1 - 4 * Math.floor(i / 2), i % 2 ? -2.5 : 2.5); disc(p[0], p[1], Math.min(size, 1.7), c, '#000'); });
+  if (plan.on) drawPlan(color('--accent'));
   g.textAlign = 'center'; g.textBaseline = 'middle';
   for (const [x, y, text, size, c] of over) { g.font = `600 ${size * SCALE}px sans-serif`; g.lineWidth = 4; g.strokeStyle = 'rgba(0,0,0,.55)'; g.strokeText(text, ...toScreen(x, y)); g.fillStyle = c; g.fillText(text, ...toScreen(x, y)); }
   // Flying pieces look bigger the higher they are, with their shadow on the floor
@@ -424,16 +436,275 @@ let drag = null;
 const at = e => { const b = canvas.getBoundingClientRect(), s = Math.min(b.width, b.height); return toField((e.clientX - b.left - (b.width - s) / 2) / s * canvas.width, (e.clientY - b.top - (b.height - s) / 2) / s * canvas.height); };
 const place = (x, y, h) => post(`place ${x.toFixed(2)} ${y.toFixed(2)} ${(h * 180 / Math.PI).toFixed(1)}`);
 const overRobot = p => state && Math.hypot(p[0] - state.robot[0], p[1] - state.robot[1]) < 12;
-canvas.onpointerdown = e => { const p = at(e); if (!overRobot(p)) return; canvas.setPointerCapture(e.pointerId); drag = {dx: state.robot[0] - p[0], dy: state.robot[1] - p[1], h: state.robot[2]}; };
+canvas.onpointerdown = e => { if (plan.on) return planDown(e); const p = at(e); if (!overRobot(p)) return; canvas.setPointerCapture(e.pointerId); drag = {dx: state.robot[0] - p[0], dy: state.robot[1] - p[1], h: state.robot[2]}; };
 canvas.onpointermove = e => {
+  if (plan.on) return planMove(e);
   const p = at(e);
   canvas.style.cursor = drag ? 'grabbing' : overRobot(p) ? 'grab' : '';
   if (!drag) return;
   if (e.shiftKey) { drag.h = Math.atan2(p[1] - state.robot[1], p[0] - state.robot[0]); place(state.robot[0], state.robot[1], drag.h); drag.dx = state.robot[0] - p[0]; drag.dy = state.robot[1] - p[1]; }
   else place(p[0] + drag.dx, p[1] + drag.dy, drag.h);
 };
-canvas.onpointerup = canvas.onpointercancel = () => { drag = null; };
-canvas.addEventListener('wheel', e => { if (!overRobot(at(e))) return; e.preventDefault(); place(state.robot[0], state.robot[1], Math.round((state.robot[2] - Math.sign(e.deltaY) * Math.PI / 36) / (Math.PI / 36)) * (Math.PI / 36)); }, {passive: false});
+canvas.onpointerup = canvas.onpointercancel = () => { drag = plan.drag = null; };
+canvas.addEventListener('wheel', e => { if (plan.on || !overRobot(at(e))) return; e.preventDefault(); place(state.robot[0], state.robot[1], Math.round((state.robot[2] - Math.sign(e.deltaY) * Math.PI / 36) / (Math.PI / 36)) * (Math.PI / 36)); }, {passive: false});
+
+// ---- Plan a path: draw it, and save it as an Auto that drives it ----
+
+const OPEN = '// <path planner>', CLOSE = '// </path planner>';
+const plan = {on: false, points: [], opened: '', drag: null};      // Points are for blue, like in an Auto: {x, y, h, way, bends}
+/** A point as it is for the alliance on the page, and back again: the same flip AutoBase's pose(...) does. */
+function flip(p) {
+  if (state.alliance === 'blue') return {...p};
+  const turn = about.symmetry === 'ROTATE', xy = (x, y) => [FIELD - x, turn ? FIELD - y : y], [x, y] = xy(p.x, p.y);
+  return {...p, x, y, h: round(turn ? p.h + 180 : 180 - p.h), bends: p.bends.map(b => xy(...b))};
+}
+const round = d => { d = Math.round(d) % 360; return (d > 180 ? d - 360 : d <= -180 ? d + 360 : d) || 0; };
+const half = v => Math.max(0, Math.min(FIELD, Math.round(v * 2) / 2));
+/** Points the way the robot faces after a leg where the path decides. */
+function settle() {
+  plan.points.forEach((p, i) => {
+    if (!i || p.way === 'turn') return;
+    const from = p.bends[p.bends.length - 1] || [plan.points[i - 1].x, plan.points[i - 1].y];
+    if (Math.hypot(p.x - from[0], p.y - from[1]) > 0.1) p.h = round(Math.atan2(p.y - from[1], p.x - from[0]) * 180 / Math.PI + (p.way === 'back' ? 180 : 0));
+  });
+}
+const planKey = () => 'plan.' + repo;
+function changedPlan(rows = true) {
+  settle();
+  remember(planKey(), JSON.stringify({points: plan.points, opened: plan.opened, name: $('planName').value}));
+  if (rows) showPoints();
+  $('planCode').textContent = plan.points.length > 1 ? javaFor(plan.points, $('planName').value.trim() || 'My Auto') : 'Click the field to add a second point.';
+  $('planProblem').textContent = planProblem();
+  draw();
+}
+function planProblem() {
+  const p = plan.points, [l, w] = about.robot.map(v => v / 2);
+  for (let i = 0; i < p.length; i++) {
+    const h = p[i].h * Math.PI / 180, x = Math.abs(l * Math.cos(h)) + Math.abs(w * Math.sin(h)), y = Math.abs(l * Math.sin(h)) + Math.abs(w * Math.cos(h));
+    if (p[i].x < x - 0.5 || p[i].x > FIELD - x + 0.5 || p[i].y < y - 0.5 || p[i].y > FIELD - y + 0.5) return `Point ${i + 1} puts part of the robot in the wall. Move it in a little.`;
+    if (i && Math.hypot(p[i].x - p[i - 1].x, p[i].y - p[i - 1].y) < 1) return `Points ${i} and ${i + 1} are in the same spot. Move or delete one.`;
+  }
+  return '';
+}
+
+/** What's between the planner's two marks in the Java file. The second line is the plan itself, to open it again. */
+function javaBlock(points) {
+  const pose = p => `pose(${p.x}, ${p.y}, ${p.h})`;
+  const paths = points.slice(1).map((to, i) => {
+    const from = points[i], bends = to.bends.map(b => `pose(${b[0]}, ${b[1]}, 0), `).join('');
+    const heading = to.way === 'turn' ? `.setLinearHeadingInterpolation(${pose(from)}.getHeading(), ${pose(to)}.getHeading())`
+      : '.setTangentHeadingInterpolation()' + (to.way === 'back' ? '\n                .setReversed()' : '');
+    return `
+    /** Point ${i + 1} to point ${i + 2}. */
+    private PathChain path${i + 1}() {
+        return robot.drive.pathBuilder()
+                .addPath(new ${bends ? 'BezierCurve' : 'BezierLine'}(${pose(from)}, ${bends}${pose(to)}))
+                ${heading}
+                .build();
+    }
+`;
+  }).join('');
+  return `${OPEN} Change this part in the digital twin, with "Plan a path". Anything typed here gets replaced.
+    // ${JSON.stringify(points)}
+
+    private Pose startPose() {
+        return ${pose(points[0])};
+    }
+${paths}    ${CLOSE}`;
+}
+const className = name => name.trim().split(/\s+/).map(w => w[0].toUpperCase() + w.slice(1).toLowerCase()).join('').replace(/Auto$/, '') + 'Auto';
+function javaFor(points, name) {
+  return `package robot.opmode;
+
+import static behavior.Behaviors.sequence;
+
+import com.pedropathing.geometry.BezierCurve;
+import com.pedropathing.geometry.BezierLine;
+import com.pedropathing.geometry.Pose;
+import com.pedropathing.paths.PathChain;
+import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+
+import behavior.Node;
+import robot.control.AutoBase;
+
+/**
+ * Drives the path drawn in the digital twin. To do something at a point, like run the intake, add
+ * it between two paths in {@code routine()}.
+ */
+///@author Path planner
+@Autonomous(name = "${name}")
+public class ${className(name)} extends AutoBase {
+    @Override
+    protected Node routine() {
+        robot.drive.setStartingPose(startPose());
+        return sequence(
+${points.slice(1).map((p, i) => `                robot.drive.follow(path${i + 1}())`).join(',\n')});
+    }
+
+    ${javaBlock(points)}
+}
+`;
+}
+function readPlan([file, text]) {
+  text = text.replace(/\r/g, '');
+  const from = text.indexOf(OPEN), to = text.indexOf(CLOSE);
+  try {
+    return {file, text, from, to: to + CLOSE.length, name: text.match(/@Autonomous\(name = "([^"]*)"/)[1], points: to > from ? JSON.parse(text.slice(from).split('\n')[1].replace(/^\s*\/\/ /, '')) : null.x};
+  } catch (e) { return {file, text, name: file, points: null}; }
+}
+const savedPlans = () => fetch('/paths').then(r => r.json()).then(list => list.map(readPlan));
+async function listPlans() {
+  const list = await savedPlans().catch(() => []);
+  $('planOpen').replaceChildren(el('option', 'Open a saved path...'), ...list.filter(p => p.points).map(p => { const o = el('option', p.name); o.value = p.file; return o; }));
+}
+async function savePlan() {
+  const name = $('planName').value.trim().replace(/\s+/g, ' '), say = text => { $('planSaid').textContent = text; };
+  if (!/^[A-Za-z][A-Za-z0-9 ]{0,30}$/.test(name)) return say('Give it a name first: letters, numbers and spaces, starting with a letter.');
+  if (plan.points.length < 2) return say('Click the field to add a second point.');
+  if (planProblem()) return say('Fix the problem in red first.');
+  const file = className(name);
+  let list;
+  try { list = await savedPlans(); } catch (e) { return say('The twin isn\'t running. Start it from the home page.'); }
+  const old = list.find(p => p.file === file);
+  if (old && plan.opened !== file) return say(`There's already an Auto called "${old.name}". Open it, or pick another name.`);
+  if (about.opModes.some(o => o.name === name && o.class !== 'robot.opmode.' + file)) return say(`There's already an OpMode called "${name}". Pick another name.`);
+  if (old && !old.points) return say(`The twin can't read the path in ${file}.java any more. Pick another name.`);
+  // Someone added their own code? Then only change the path, and leave the rest of the file alone
+  const own = old && old.text !== javaFor(old.points, old.name);
+  const text = own ? old.text.slice(0, old.from) + javaBlock(plan.points) + old.text.slice(old.to) : javaFor(plan.points, name);
+  const r = await fetch('/paths', {method: 'POST', body: file + '\n' + text}).then(r => r.json()).catch(() => ({error: 'The twin isn\'t running. Start it from the home page.'}));
+  if (r.error) return say(r.error);
+  plan.opened = file;
+  wanted = own ? old.name : name;
+  if (about.opModes.some(o => o.name === wanted)) { $('opmode').value = wanted; pickOpMode(); }
+  const legs = plan.points.length - 1, before = own ? old.points.length - 1 : legs;
+  say(`Saved in robot/src/robot/opmode/${file}.java. Press INIT, ${state.alliance === 'blue' ? 'pick BLUE with dpad right on gamepad 1' : 'check the menu says RED'}, then press ▶ Start.` + (own ? ' Your own code in that file was kept.' : '')
+    + (legs > before ? ` Add robot.drive.follow(path${legs}()) to routine() to drive the new part.` : legs < before ? ` Take path${before}() out of routine(): it's gone.` : ''));
+  changedPlan();
+  listPlans();
+}
+
+function showPoints() {
+  $('planPoints').replaceChildren(...plan.points.map((blue, i) => {
+    const row = el('div', '', 'fields'), p = flip(blue), button = (text, title, act) => { const b = el('button', text); b.title = title; b.setAttribute('aria-label', `${title} (point ${i + 1})`); b.onclick = () => { act(); changedPlan(); }; row.append(b); };
+    row.append(el('b', `${i + 1}${i ? '' : ' Start'}`));
+    for (const [key, label] of [['x', 'x '], ['y', 'y '], ['h', 'facing ']]) {
+      const l = el('label', label), n = document.createElement('input');
+      n.value = p[key]; n.size = 5; n.inputMode = 'decimal'; n.disabled = key === 'h' && i > 0 && p.way !== 'turn';
+      n.setAttribute('aria-label', `Point ${i + 1} ${label}`);
+      n.onchange = () => { const v = Number(n.value); if (n.value.trim() && isFinite(v)) Object.assign(blue, flip({...flip(blue), [key]: key === 'h' ? round(v) : half(v)})); changedPlan(); };
+      l.append(n); row.append(l);
+    }
+    if (i) {
+      const way = document.createElement('select');
+      way.setAttribute('aria-label', `How the robot faces on the way to point ${i + 1}`);
+      way.append(...[['turn', 'Turn on the way'], ['face', 'Drive nose first'], ['back', 'Drive backward']].map(([v, t]) => { const o = el('option', t); o.value = v; return o; }));
+      way.value = p.way;
+      way.onchange = () => { blue.way = way.value; changedPlan(); };
+      row.append(way);
+      button('Bend', 'Add a bend to the path here', () => {
+        const a = plan.points[i - 1], last = blue.bends[blue.bends.length - 1] || [a.x, a.y], dx = blue.x - last[0], dy = blue.y - last[1], d = Math.hypot(dx, dy) || 1, side = (last[0] + blue.x) / 2 - dy / d * 12;
+        blue.bends.push([half(side), half((last[1] + blue.y) / 2 + dx / d * 12)]);
+      });
+      if (p.bends.length) button('Unbend', 'Take out the last bend', () => blue.bends.pop());
+      button('✕', 'Delete this point', () => plan.points.splice(i, 1));
+    }
+    return row;
+  }));
+}
+function newPlan() {
+  const [x, y, h] = state.robot;
+  plan.points = [flip({x: half(x), y: half(y), h: round(h * 180 / Math.PI), way: 'turn', bends: []})];
+  plan.opened = ''; $('planName').value = ''; $('planSaid').textContent = '';
+  changedPlan();
+}
+$('planButton').onclick = () => {
+  if (!state || !about) return;
+  plan.on = !plan.on;
+  $('planCard').hidden = !plan.on;
+  $('dragHelp').hidden = plan.on;
+  $('planButton').textContent = plan.on ? 'Done planning' : 'Plan a path';
+  $('planButton').setAttribute('aria-pressed', plan.on);
+  if (plan.on && !plan.points.length) {
+    let draft = null;
+    try { draft = JSON.parse(recall(planKey(), 'null')); } catch (e) { /* Start fresh */ }
+    if (draft && draft.points.length) { plan.points = draft.points; plan.opened = draft.opened; $('planName').value = draft.name; changedPlan(); } else newPlan();
+  }
+  if (plan.on) { changedPlan(); listPlans(); }
+  draw();
+};
+$('planNew').onclick = newPlan;
+$('planName').oninput = () => changedPlan(false);
+$('planSave').onclick = savePlan;
+$('planCopy').onclick = () => navigator.clipboard.writeText($('planCode').textContent).then(() => { $('planSaid').textContent = 'Copied.'; }, () => { $('planSaid').textContent = 'Couldn\'t copy. Select the code and copy it yourself.'; });
+$('planOpen').onchange = async () => {
+  const p = (await savedPlans().catch(() => [])).find(p => p.file === $('planOpen').value);
+  $('planOpen').selectedIndex = 0;
+  if (!p || !p.points) return;
+  plan.points = p.points; plan.opened = p.file; $('planName').value = p.name; $('planSaid').textContent = '';
+  changedPlan();
+};
+$('alliance').addEventListener('change', () => setTimeout(() => plan.on && changedPlan(), 300));
+
+function drawPlan(color) {
+  const points = plan.points.map(flip);
+  points.forEach((p, i) => {
+    if (!i) return;
+    const curve = [[points[i - 1].x, points[i - 1].y], ...p.bends, [p.x, p.y]];
+    if (p.bends.length) { g.setLineDash([6, 8]); g.beginPath(); curve.forEach((c, n) => g[n ? 'lineTo' : 'moveTo'](...toScreen(...c))); g.strokeStyle = 'rgba(255,255,255,.5)'; g.lineWidth = 2; g.stroke(); g.setLineDash([]); }
+    g.beginPath();
+    for (let n = 0; n <= 40; n++) {
+      let c = curve;
+      while (c.length > 1) c = c.slice(1).map((b, k) => [c[k][0] + (b[0] - c[k][0]) * n / 40, c[k][1] + (b[1] - c[k][1]) * n / 40]);
+      g[n ? 'lineTo' : 'moveTo'](...toScreen(...c[0]));
+    }
+    g.strokeStyle = color; g.lineWidth = 7; g.stroke();
+    p.bends.forEach(b => disc(b[0], b[1], 1.6, '#fff', '#000'));
+  });
+  points.forEach((p, i) => {
+    const r = robotShape([p.x, p.y, p.h * Math.PI / 180]); paint('rgba(255,255,255,.1)', color, 3);
+    const nose = r.at(r.l, 0);
+    g.beginPath(); g.moveTo(...toScreen(p.x, p.y)); g.lineTo(...toScreen(...nose)); g.strokeStyle = color; g.lineWidth = 3; g.stroke();
+    if (!i || p.way === 'turn') disc(nose[0], nose[1], 1.8, color, '#000');
+    disc(p.x, p.y, 3.2, color, '#000');
+    g.font = `700 ${4 * SCALE}px sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#000'; g.fillText(i + 1, ...toScreen(p.x, p.y));
+  });
+}
+/** The part of the plan under the mouse: a bend, the nose of a robot (to turn it), or a point. The last one drawn is on top. */
+function planPart([x, y]) {
+  const near = (a, b, d) => Math.hypot(x - a, y - b) < d, points = plan.points.map(flip);
+  for (let i = points.length - 1; i >= 0; i--) {
+    const p = points[i], h = p.h * Math.PI / 180, l = about.robot[0] / 2;
+    const bend = p.bends.findIndex(b => near(b[0], b[1], 3));
+    if (i && bend >= 0) return {i, bend};
+    if ((!i || p.way === 'turn') && near(p.x + l * Math.cos(h), p.y + l * Math.sin(h), 3)) return {i, nose: true};
+    if (near(p.x, p.y, 4.5)) return {i};
+  }
+  return null;
+}
+function planDown(e) {
+  if (e.button) return;
+  const p = at(e);
+  plan.drag = planPart(p);
+  if (!plan.drag) {
+    const last = plan.points.length ? flip(plan.points[plan.points.length - 1]) : {h: 0};
+    plan.points.push(flip({x: half(p[0]), y: half(p[1]), h: last.h, way: 'turn', bends: []}));
+    plan.drag = {i: plan.points.length - 1};
+    changedPlan();
+  }
+  canvas.setPointerCapture(e.pointerId);
+}
+function planMove(e) {
+  const p = at(e), d = plan.drag;
+  canvas.style.cursor = d ? 'grabbing' : planPart(p) ? 'grab' : 'crosshair';
+  if (!d || !plan.points[d.i]) return;
+  const seen = flip(plan.points[d.i]);
+  if (d.nose) seen.h = round(Math.round(Math.atan2(p[1] - seen.y, p[0] - seen.x) * 36 / Math.PI) * 5);
+  else if (d.bend >= 0) seen.bends[d.bend] = [half(p[0]), half(p[1])];
+  else { seen.x = half(p[0]); seen.y = half(p[1]); }
+  Object.assign(plan.points[d.i], flip(seen));
+  changedPlan();
+}
 
 // ---- Gamepads: on screen, on the keyboard, and real ones ----
 

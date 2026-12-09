@@ -103,6 +103,7 @@ public final class RobotApp {
         about.put("settings", world.settings.all());
         about.put("unsupported", unsupported);
         about.put("robot", Arrays.asList(world.robot.length, world.robot.width));
+        about.put("symmetry", symmetry());
         List<Object> list = new ArrayList<>();
         for (Map.Entry<String, Class<?>> entry : opModes.entrySet()) {
             Class<?> type = entry.getValue();
@@ -151,6 +152,15 @@ public final class RobotApp {
     }
 
     // ---- OpModes ----
+
+    /** How the team's code flips blue poses for red: Robot.SYMMETRY, for the page's path planner. */
+    private static String symmetry() {
+        try {
+            return Class.forName("robot.Robot").getField("SYMMETRY").get(null).toString();
+        } catch (ReflectiveOperationException | LinkageError e) {
+            return "MIRROR";
+        }
+    }
 
     private void findOpModes(Path classes) throws Exception {
         List<String> names;
