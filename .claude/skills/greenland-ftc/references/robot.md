@@ -1,6 +1,6 @@
 # Control Hub and Driver Station
 
-Students send code from the home page (http://localhost:8800). `docs/setup.md` covers USB and Wi-Fi.
+Students send code from the home page (http://localhost:8800). The framework's `docs/setup.md` covers USB and Wi-Fi.
 
 - The dev container reaches USB through the Mac's `adb` server. Read-only check from a container: `adb -H host.docker.internal -P 5037 devices -l`.
 - *offline* or *failed to connect* over Wi-Fi almost always means the Mac fell back to another network.

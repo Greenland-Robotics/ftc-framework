@@ -17,7 +17,7 @@ A template for FIRST Tech Challenge robots. Build Autos and TeleOps as **behavio
 **Every time you work**
 
 2. [Open the home page](#open-the-home-page): [with Android Studio](#with-android-studio) **or** [with VS Code](#with-vs-code)
-3. [Try your code without the robot](#try-your-code-without-the-robot)
+3. [Try your code without the robot](#try-your-code-without-the-robot), and [plan an Auto's path](#plan-an-autos-path)
 4. [Send code to the robot](#send-code-to-the-robot)
 5. [Drive with Generic TeleOp](#drive-with-generic-teleop)
 
@@ -71,6 +71,15 @@ A big button says **Starting...**? Wait until that goes away. The very first tim
 ![The digital twin running Generic TeleOp: the OpMode picker at the top, the robot on the field, and the Driver Station text on the right](docs/images/twin-generic-teleop.png)
 
 Measured something on the real robot? Press **Robot settings** there, type it in and save. Then commit `twin/robot.properties`. [More about the digital twin](twin/README.md).
+
+### Plan an Auto's path
+
+1. Press **Plan a path** there, and click the field where the robot should drive.
+2. Type a name and press **Save as an Auto**. Then press **INIT** and **▶ Start** to watch it drive.
+
+![Plan a path: four numbered points on the field joined by a line](docs/images/plan-a-path.png)
+
+The same Auto runs on the real robot. [All the steps, for the pretend robot and the real one](twin/README.md#plan-a-path).
 
 ## Send code to the robot
 
@@ -253,7 +262,7 @@ To check it's there, type `/` and look for `greenland-ftc` in the list. If the s
 ## Questions?
 - Each module's README documents its classes with purpose, usage and examples.
 - For detailed code reference, browse the `.java` files in each module's `src/` folder.
-- For path generation, use the [Pedro Pathing Visualizer](https://visualizer.pedropathing.com).
+- To draw a path, use [Plan a path](twin/README.md#plan-a-path) in the digital twin.
 - For the game's rules, see the [FTC Competition Manual](https://ftc-resources.firstinspires.org/ftc/game/manual).
 - For FTC SDK reference, see [FTC documentation](https://ftc-docs.firstinspires.org/).
 - For advanced help, use an AI such as [Claude](https://claude.ai) or [ChatGPT](https://chatgpt.com) with your code attached

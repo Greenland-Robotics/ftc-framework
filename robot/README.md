@@ -113,7 +113,9 @@ public class ScoreAndPark extends AutoBase {
 }
 ```
 
-For curved paths, a `static class Paths` inside the Auto holds them. Generate them with the [Pedro Pathing Visualizer](https://visualizer.pedropathing.com) and build them with `drive.pathBuilder()` (in `routine()`, if they depend on the alliance).
+**The easy way:** draw the path with [Plan a path](../twin/README.md#plan-a-path) in the digital twin, and it writes the whole Auto.
+
+By hand, a `static class Paths` inside the Auto holds the curved paths. Build them with `drive.pathBuilder()` (in `routine()`, if they depend on the alliance).
 
 ## TeleOpBase
 
