@@ -218,7 +218,8 @@ Each folder's README explains what's inside and documents its classes.
 | Tune Pedro Pathing | [`pedro/README.md`](pedro/README.md#tuning-a-new-robot) |
 | Look up a node (`sequence`, `selector`, `retry`, ...) | [`framework/README.md`](framework/README.md#node-reference) |
 | Learn how behavior trees work, without a robot | Run the [behavior tree visualizer](examples/README.md#running-the-behavior-tree-visualizer) |
-| Practice driving and watch a behavior tree, without a robot | **Play and learn** on the [home page](#open-the-home-page). More: [`examples/`](examples/README.md) |
+| Watch a behavior tree run, without a robot | **Play and learn** on the [home page](#open-the-home-page). More: [`examples/`](examples/README.md) |
+| Add this year's game | [Add a game](examples/README.md#add-a-game), in your robot's repository |
 | Add a library | `build.dependencies.gradle` |
 
 ## How the modules fit together

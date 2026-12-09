@@ -4,7 +4,7 @@ Code to learn from and copy. **Nothing in this folder is built into the robot ap
 
 | Folder | What it is | Needs |
 |--------|------------|-------|
-| [`general/`](general/) | How behavior trees work on their own, and the hive game simulator. Runs on any computer | The `framework` module and the sdk's plain-Java parts |
+| [`general/`](general/) | How behavior trees work on their own. Runs on any computer | The `framework` module and the sdk's plain-Java parts |
 | [`ftc/`](ftc/) | OpModes built on `AutoBase`/`TeleOpBase`, a subsystem written from scratch, and [whole robots for past seasons](ftc/seasons/) | The FTC SDK, `sdk`, `pedro` and the `robot` module |
 
 ## general/
@@ -13,10 +13,9 @@ Code to learn from and copy. **Nothing in this folder is built into the robot ap
 | [`BehaviorBasics.java`](general/BehaviorBasics.java) | `sequence`, `parallel`, `selector` with `retry`, a `reactiveSequence` guard halting an arm, `withTimeout`, and a custom `Action`, shown live in the behavior tree visualizer |
 | [`visualizer/`](general/visualizer/) | The behavior tree visualizer: runs a tree on your computer and shows it in a web page |
 | [`tunedemo/`](general/tunedemo/) | The sdk's auto-tuner tuning a simulated lift, arm or flywheel, then test moves with the gains it found, with a live graph. See [Tuning](../sdk/README.md#tuning) |
-| [`hive/`](general/hive/) | A pretend game, simulated: drive a robot with the keyboard and watch its TeleOp tree react. The Auto and TeleOp share one tree |
 
 ### Running the behavior tree visualizer
-**Every example in one page:** run **Examples** and pick one from the **Example** drop-down at the top of the page (behavior tree basics, the hive game, the tuning demo). Play, Step and Restart work on the one you picked; switching stops it and starts the new one.
+**Every example in one page:** run **Examples** and pick one from the **Example** drop-down at the top of the page (behavior tree basics, the tuning demo). Play, Step and Restart work on the one you picked; switching stops it and starts the new one.
 
 | Where | How |
 |-------|-----|
@@ -24,7 +23,7 @@ Code to learn from and copy. **Nothing in this folder is built into the robot ap
 | Android Studio | Choose **Examples** in the run configuration dropdown next to ▶ and press Run |
 | Terminal | `./gradlew :examples:run` |
 
-Then open **http://localhost:8765** (it opens by itself when not in a container). Stop the program to quit. Each example can also run on its own (**Hive game**, **Tuning demo**, or `./gradlew :examples:hive` / `:examples:tune`).
+Then open **http://localhost:8765** (it opens by itself when not in a container). Stop the program to quit. Each example can also run on its own (**Tuning demo**, or `./gradlew :examples:tune`).
 
 The page shows every node in the tree and what is happening to it:
 - **Step** calls `runner.tick()` once, so you can follow a single tick through the tree. The nodes ticked in that step glow: that is the path the tick took.
@@ -58,12 +57,12 @@ public static void setUp(TreeVisualizer visualizer) {
 ```
 It works with custom nodes too: it finds each node's children with reflection. It is only for running on a computer, so it isn't part of the robot app.
 
-For a simulated robot, the visualizer can also draw a picture next to the tree and pass keys to your program (the hive game below uses all of these):
+For a simulated robot, the visualizer can also draw a picture next to the tree and pass keys to your program ([a finished game](#2-a-game-that-shows-the-behavior-tree) uses all of these):
 
 | Method | Does |
 |--------|------|
 | `.afterEachTick(() -> ...)` | Runs after every tick: move your pretend world one loop |
-| `.scene(() -> json)` | Draws shapes (rectangles, circles, lines, text) next to the tree, many times a second. See [`FieldDrawing.java`](general/hive/FieldDrawing.java) |
+| `.scene(() -> json)` | Draws shapes (rectangles, circles, lines, text) next to the tree, many times a second. See [`FieldDrawing.java`](https://github.com/Greenland-Robotics/ftc-framework/blob/5a05218/examples/general/hive/FieldDrawing.java) |
 | `.key("Drive forward", "ArrowUp")` | Passes that key to the program instead of using it as a page shortcut, and lists it under **Controls**. Read it with `isHeld("ArrowUp")` |
 | `.setting("Match", value -> ..., "A", "B")` | A drop-down in the page; changing it calls your code and restarts |
 
@@ -76,49 +75,43 @@ For a simulated robot, the visualizer can also draw a picture next to the tree a
 
 Open **http://localhost:8765**, pick the mechanism from the drop-down and press **Play**. The tree runs `Auto-tune`, then a few moves with the gains it found; the picture shows the mechanism and a graph of where it is against where it's going. **Robot state** shows the gains as they change, and the console prints the tuner's report. It is the same code the **Tune mechanisms** OpMode runs on the robot; only the motor is a [`SimMotor`](../sdk/src/sdk/hardware/SimMotor.java).
 
-### The hive game
-[`hive/`](general/hive/) simulates a game so you can practice a TeleOp, and watch its behavior tree, without a robot:
+## Add a game
 
-| Where | How |
-|-------|-----|
-| VS Code | **Run and Debug** → **Hive game**, or **Run Task…** → **Run hive game** |
-| Android Studio | The **Hive game** run configuration |
-| Terminal | `./gradlew :examples:hive` |
+The framework has no game in it, because the game changes every year. Add it in **your robot's repository**. There are two ways, and most teams only need the first.
 
-Open **http://localhost:8765** and press **Play**. You drive the red robot:
+### 1. The game in the digital twin (do this one)
 
-| Keys | Does |
-|------|------|
-| <kbd>↑</kbd> <kbd>↓</kbd> | Drive forward / back |
-| <kbd>←</kbd> <kbd>→</kbd> | Turn |
-| <kbd>Q</kbd> <kbd>E</kbd> | Slide sideways (mecanum) |
-| <kbd>Shift</kbd> | Drive slowly while held |
-| <kbd>Space</kbd> | Intake, while held (holds 3 balls) |
-| <kbd>F</kbd> | Shoot a ball; hold to keep shooting |
-| <kbd>A</kbd> | Line up a shot, while held: the robot drives itself to a spot in range of your hive's up end, facing it (the same behavior the Auto uses) |
+Your real code plays this year's game on the pretend robot.
 
-**The game.** Each alliance has its own hive: a seesaw with a cup at each end. Balls that land in a cup weigh down that end (a wiffle ball is 1 unit, a wiffle softball 3). When one end outweighs the other by 20 units, the seesaw pivots to it: **+20 points** for that alliance, and the cup that went down tips its balls back out onto the floor. So you score by filling whichever end of your hive is up, again and again. The dotted line in front of your robot shows where a shot would land; it turns green when it would land in the up end's cup.
+1. Open Claude Code in your robot's repository and type `/new-game`. It reads the [game manual](https://ftc-resources.firstinspires.org/ftc/game/manual), or you explain the game to it.
+2. It writes **one file**: [`ThisYearsGame.java`](../twin/game/game/ThisYearsGame.java).
+3. Press **Try my code** on the home page to play it.
 
-The blue robot plays by itself: it runs the Auto. Use the drop-downs to take it off the field, or to play a full match (30 s Auto, then the 2:00 TeleOp). The speed menu slows the whole game down.
+By hand, or to change it later: [A new season](../twin/README.md#a-new-season).
 
-The console logs what happens at debug level, each line starting with the match time: pickups, shots and where they land, pivots, and the robots' choices (where they line up, balls they give up on). For just the pivots and match events, add `-Dlog.level=info`.
+### 2. A game that shows the behavior tree
 
-Every match (and every **Restart**) scatters the balls differently, mirrored so both halves match. The page shows the layout's seed under **Ball layout seed**, and so does the console. To replay a layout, say one where the Auto got stuck, pass its seed: `./gradlew :examples:hive -Dhive.seed=176423`.
+A small game of its own, with pretend robots, next to a live picture of the tree. It's good for trying out a strategy before the robot exists. It's more work: you write the field, the robots and the rules.
 
-**One tree for Auto and TeleOp.** [`HiveRoutines.java`](general/hive/HiveRoutines.java) builds both from the same pieces: `shootOne` (spin up the flywheel, then feed a ball), `lineUpShot` and `collectBall`. The Auto chains them together by itself; the TeleOp runs three lanes in parallel (wheels, intake, shooter), each waiting on a driver button before starting one of those pieces. Fold the lanes up with **Collapse** to see at a glance what each one is doing.
+**See a finished one:** [a past season's game](https://github.com/Greenland-Robotics/ftc-framework/tree/5a05218/examples/general/hive). Start with `HiveMatch.java` (it connects everything), then `HiveRoutines.java` (the trees), `Field.java` (the rules) and `FieldDrawing.java` (the picture).
 
-The routines only talk to the subsystems (`Drive`, `Intake`, `Shooter`) and a `Driver`, never to the simulation. To run them on the robot, give them subsystems that own real hardware, with the same methods, and a `Driver` that reads the gamepad.
+Say yours is called `mygame`. These are all the places it goes:
 
-**Built on the sdk.** The hive robot uses the same [sdk parts](../sdk/README.md) as a real robot, with pretend hardware:
+| File | Add |
+|---|---|
+| `examples/general/mygame/MyGame.java` | The game. Its `setUp(TreeVisualizer)` calls `.routine`, `.afterEachTick`, `.scene` and `.key` ([what they do](#running-the-behavior-tree-visualizer)), and its `main` starts it |
+| [`examples/general/Examples.java`](general/Examples.java) | `.example("My game", MyGame::setUp)`, so it's in the drop-down under **All examples** |
 
-| Hive class | sdk parts inside | The only simulator-specific bit |
-|------------|------------------|---------------------------------|
-| [`Intake`](general/hive/Intake.java) | `Roller` | `Motor motor = power -> body.intakePower = power;` |
-| [`Shooter`](general/hive/Shooter.java) | `Flywheel` + `ServoPart` feeder | a `Motor` that reports the simulated wheel speed, a `Servo` that launches a ball when it swings forward |
-| [`GamepadDriver`](general/hive/GamepadDriver.java) | `Controller` + `DriveControls` (slow mode on Shift) | [`KeyboardController`](general/hive/KeyboardController.java) maps keys to gamepad buttons; on the robot, `sdk.ftc.GamepadController` reads a real gamepad |
-| [`Field`](general/hive/Field.java) | `FieldSymmetry.ROTATE` | mirrors the ball layout and the blue robot's start |
+That's enough to play it. To give it its own button on the home page too:
 
-`Intake` and `Shooter` are the "wrap parts in a season subsystem" step of [Adding your own](../sdk/README.md#adding-your-own): the parts do the motors, the class adds the game's words (`collect()` one more ball, `feed()`). The examples build compiles the sdk without `sdk/ftc/`, so this also checks that the parts stay plain Java.
+| File | Add |
+|---|---|
+| [`examples/build.gradle`](build.gradle) | A `mygame` task: copy the `tune` one |
+| [`scripts/home/Home.java`](../scripts/home/Home.java) | A line in `TOOLS`: copy the `tune` one |
+| [`.vscode/tasks.json`](../.vscode/tasks.json) | A **Run my game** task: copy **Run tuning demo** |
+| `.run/My game.run.xml` | The Android Studio button: copy `Tuning demo.run.xml` |
+
+`java scripts/home/Home.java --check` fails if your new task has no button anywhere. CI runs it too.
 
 ## ftc/
 Copy these into `robot/src/robot/opmode/` (OpModes) or `robot/src/robot/subsystems/` (subsystems). Their `package` lines already match those folders.

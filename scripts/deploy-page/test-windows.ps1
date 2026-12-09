@@ -94,8 +94,8 @@ Wait-Home 'the home page has the send-code page and the twin' { @($status.pages 
 Wait-Home "the twin runs the robot's code" { (Get-Runs) -ge 1 }
 Add-Content 'robot\src\robot\Robot.java' '// saved'
 Wait-Home 'saving a file runs the new code' { (Get-Runs) -ge 2 }
-Invoke-RestMethod 'http://localhost:8800/api/press' -Method Post -Body 'hive' | Out-Null
-Wait-Home 'the Hive game starts' { $status.play.url -and $status.play.state -eq 'running' }
+Invoke-RestMethod 'http://localhost:8800/api/press' -Method Post -Body 'tune' | Out-Null
+Wait-Home 'the Tuning demo starts' { $status.play.url -and $status.play.state -eq 'running' }
 Get-NetTCPConnection -LocalPort 8800 -State Listen | ForEach-Object { Stop-Process -Id $_.OwningProcess -Force }
 Start-Sleep 5
 Check (-not (Get-NetTCPConnection -LocalPort 8780, 8770 -State Listen -ErrorAction SilentlyContinue)) 'the pages stop with the home page'

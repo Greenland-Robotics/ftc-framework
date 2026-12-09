@@ -131,7 +131,7 @@ All under **Terminal** → **Run Task…**, in or out of the container:
 | **Open the send-code page** | Opens the "Send code to the robot" page at http://localhost:8770 if it isn't running. In the dev container it starts by itself |
 | **Deploy to robot (USB)** | From the dev container: builds, installs through your computer's `adb` on the Control Hub plugged in by USB, and starts it (see [deploying from the container](#sending-code-from-the-dev-container)) |
 | **Test framework** | Runs the behavior tree and sdk unit tests (no robot needed) |
-| **Run examples** | Every laptop example (behavior tree basics, a practice game, the tuning demo) in one page at http://localhost:8765, picked from a drop-down (see [`examples/`](../examples/README.md#running-the-behavior-tree-visualizer)) |
+| **Run examples** | Every laptop example (behavior tree basics, the tuning demo) in one page at http://localhost:8765, picked from a drop-down (see [`examples/`](../examples/README.md#running-the-behavior-tree-visualizer)) |
 | **Run tuning demo** | The sdk's auto-tuner on a simulated lift, arm or flywheel (see [Tuning](../sdk/README.md#tuning)) |
 | **Get the digital twin's libraries again** | If the digital twin won't start |
 | **Refresh VS Code classpath** | Updates VS Code's view of the libraries |

@@ -15,15 +15,6 @@
     },
     {
       "type": "java",
-      "name": "Hive game",
-      "request": "launch",
-      "mainClass": "hive.HiveMatch",
-      "projectName": "${workspaceFolderBasename}",
-      "cwd": "${workspaceFolder}",
-      "console": "integratedTerminal"
-    },
-    {
-      "type": "java",
       "name": "Tuning demo",
       "request": "launch",
       "mainClass": "tunedemo.TuneDemo",
