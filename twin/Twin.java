@@ -54,6 +54,7 @@ public class Twin {
     static final Path OUT = ROOT.resolve("build/twin");
     static final Path LIBS = OUT.resolve("libs");
     static final boolean WINDOWS = System.getProperty("os.name").toLowerCase(Locale.ROOT).contains("win");
+    static final Path AUTOS = ROOT.resolve("robot/src/robot/opmode");
     /** What goes on the robot. */
     static final List<String> TEAM_CODE = List.of("framework/src", "sdk/src", "pedro/src", "robot/src");
     static final List<String> TWIN_CODE = List.of("twin/android", "twin/engine", "twin/game");
@@ -508,6 +509,10 @@ public class Twin {
                 send(ex, 200, ROOT.toString(), "text/plain; charset=utf-8");
             } else if (method.equals("POST") && path.equals("/settings")) {
                 send(ex, 200, saveSetting(new String(ex.getRequestBody().readNBytes(1000), StandardCharsets.UTF_8)), "application/json");
+            } else if (method.equals("GET") && path.equals("/paths")) {
+                send(ex, 200, plannedPaths(), "application/json; charset=utf-8");
+            } else if (method.equals("POST") && path.equals("/paths")) {
+                send(ex, 200, savePath(new String(ex.getRequestBody().readNBytes(200_000), StandardCharsets.UTF_8)), "application/json; charset=utf-8");
             } else if (method.equals("GET") && path.equals("/settings-diff")) {
                 send(ex, 200, settingsDiff(), "text/plain; charset=utf-8");
             } else if (method.equals("GET") && path.equals("/events")) {
@@ -559,6 +564,39 @@ public class Twin {
     }
 
     static final String NUMBER = "[-+]?(\\d+\\.?\\d*|\\.\\d+)";
+
+    // ---- Autos drawn with "Plan a path" ----
+
+    static final String PLANNED = "// <path planner>";
+
+    /** The Autos the page's path planner made: [["LeftSideAuto", "the whole file"], ...]. The page finds the path in them. */
+    static String plannedPaths() throws IOException {
+        List<String> found = new ArrayList<>();
+        if (!Files.isDirectory(AUTOS)) return "[]";
+        try (Stream<Path> files = Files.list(AUTOS)) {
+            for (Path file : files.filter(f -> f.toString().endsWith(".java")).sorted().collect(Collectors.toList())) {
+                String text = Files.readString(file);
+                if (text.contains(PLANNED)) found.add("[" + str(file.getFileName().toString().replace(".java", "")) + "," + str(text) + "]");
+            }
+        }
+        return "[" + String.join(",", found) + "]";
+    }
+
+    /** Body: the class's name on the first line, then the whole file. Never replaces a file the planner didn't make. */
+    static synchronized String savePath(String body) throws IOException {
+        String[] parts = body.split("\n", 2);
+        if (parts.length != 2 || !parts[0].matches("[A-Z][A-Za-z0-9]{0,40}Auto|Auto") || !parts[1].contains(PLANNED) || !parts[1].endsWith("}\n")) {
+            return "{\"error\":\"Something went wrong. Reload the page.\"}";
+        }
+        Path file = AUTOS.resolve(parts[0] + ".java");
+        // The real name, because Macs and Windows think LeftAuto.java and leftauto.java are the same file
+        if (Files.exists(file) && !(file.toRealPath().getFileName().equals(file.getFileName()) && Files.readString(file).contains(PLANNED))) {
+            return "{\"error\":\"There's already a file called " + parts[0] + ".java. Pick another name.\"}";
+        }
+        Files.createDirectories(AUTOS);
+        Files.writeString(file, parts[1]);      // watch() sees it and runs the new code
+        return "{\"error\":\"\"}";
+    }
 
     /** What changed in robot.properties since the last commit, or nothing. */
     static String settingsDiff() throws IOException {
