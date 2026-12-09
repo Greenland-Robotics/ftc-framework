@@ -13,7 +13,7 @@ Code to learn from and copy. **Nothing in this folder is built into the robot ap
 | [`BehaviorBasics.java`](general/BehaviorBasics.java) | `sequence`, `parallel`, `selector` with `retry`, a `reactiveSequence` guard halting an arm, `withTimeout`, and a custom `Action`, shown live in the behavior tree visualizer |
 | [`visualizer/`](general/visualizer/) | The behavior tree visualizer: runs a tree on your computer and shows it in a web page |
 | [`tunedemo/`](general/tunedemo/) | The sdk's auto-tuner tuning a simulated lift, arm or flywheel, then test moves with the gains it found, with a live graph. See [Tuning](../sdk/README.md#tuning) |
-| [`hive/`](general/hive/) | This season's hive game, simulated: drive a robot with the keyboard and watch its TeleOp tree react. The Auto and TeleOp share one tree |
+| [`hive/`](general/hive/) | A pretend game, simulated: drive a robot with the keyboard and watch its TeleOp tree react. The Auto and TeleOp share one tree |
 
 ### Running the behavior tree visualizer
 **Every example in one page:** run **Examples** and pick one from the **Example** drop-down at the top of the page (behavior tree basics, the hive game, the tuning demo). Play, Step and Restart work on the one you picked; switching stops it and starts the new one.
@@ -77,7 +77,7 @@ For a simulated robot, the visualizer can also draw a picture next to the tree a
 Open **http://localhost:8765**, pick the mechanism from the drop-down and press **Play**. The tree runs `Auto-tune`, then a few moves with the gains it found; the picture shows the mechanism and a graph of where it is against where it's going. **Robot state** shows the gains as they change, and the console prints the tuner's report. It is the same code the **Tune mechanisms** OpMode runs on the robot; only the motor is a [`SimMotor`](../sdk/src/sdk/hardware/SimMotor.java).
 
 ### The hive game
-[`hive/`](general/hive/) simulates this season's game so you can practice the TeleOp, and watch its behavior tree, without a robot:
+[`hive/`](general/hive/) simulates a game so you can practice a TeleOp, and watch its behavior tree, without a robot:
 
 | Where | How |
 |-------|-----|

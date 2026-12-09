@@ -5,10 +5,10 @@
 <text x="155" y="158" font-size="15" font-weight="400" fill="#1b2733" text-anchor="middle">The starting point</text>
 <text x="155" y="180" font-size="15" font-weight="400" fill="#1b2733" text-anchor="middle">for every robot, every year</text>
 <rect x="660" y="24" width="270" height="76" rx="12" fill="#fff" stroke="#1a7f4b" stroke-width="2"/>
-<text x="795" y="57" font-size="18" font-weight="700" fill="#1a7f4b" text-anchor="middle">Hilda-2027</text>
+<text x="795" y="57" font-size="18" font-weight="700" fill="#1a7f4b" text-anchor="middle">This year&#8217;s robot</text>
 <text x="795" y="81" font-size="14" font-weight="400" fill="#1b2733" text-anchor="middle">Write robot code here</text>
 <rect x="660" y="112" width="270" height="76" rx="12" fill="#fff" stroke="#1a7f4b" stroke-width="2"/>
-<text x="795" y="145" font-size="18" font-weight="700" fill="#1a7f4b" text-anchor="middle">Tobor-2027</text>
+<text x="795" y="145" font-size="18" font-weight="700" fill="#1a7f4b" text-anchor="middle">This year&#8217;s other robot</text>
 <text x="795" y="169" font-size="14" font-weight="400" fill="#1b2733" text-anchor="middle">Write robot code here</text>
 <rect x="660" y="200" width="270" height="76" rx="12" fill="#fff" stroke="#1a7f4b" stroke-width="2" stroke-dasharray="6 5"/>
 <text x="795" y="233" font-size="18" font-weight="700" fill="#1a7f4b" text-anchor="middle">Next year&#8217;s robot</text>

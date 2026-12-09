@@ -72,7 +72,6 @@ Most people never need the rest of this page.
 - [Sending code from the dev container](#sending-code-from-the-dev-container)
 - [Android Studio notes](#android-studio-notes)
 - [VS Code without a container](#vs-code-without-a-container)
-- [Try it without a robot: the hive game](#try-it-without-a-robot-the-hive-game)
 - [VS Code tasks](#vs-code-tasks)
 - [The dev container image](#the-dev-container-image)
 
@@ -112,42 +111,12 @@ The home page uses Android Studio's own Java and `adb`, so nothing else needs in
 - **The Android SDK**, with `ANDROID_HOME` set to its location (Android Studio puts it at `~/Library/Android/sdk` on macOS, `%LOCALAPPDATA%\Android\Sdk` on Windows and `~/Android/Sdk` on Linux). Alternatively, create a `local.properties` file in the repo root containing `sdk.dir=<path to sdk>`.
 - **`adb`** on your `PATH` (it lives in `<sdk>/platform-tools`) for deploying to the robot.
 
+*"Unsupported class file major version"* means your Java is newer than this Gradle supports. Use JDK 17 or 21, for example by setting `JAVA_HOME` to it.
+
 **Setup:**
 1. Clone your repository and open the folder in VS Code (**File** → **Open Folder**).
 2. Install the recommended **Extension Pack for Java** and **Gradle for Java** extensions when prompted.
 3. Run **Terminal** → **Run Task…** → **Refresh VS Code classpath**. This downloads the FTC libraries and exports them so VS Code can autocomplete and check your code. Run it again whenever you change `build.dependencies.gradle`.
-
-## Try it without a robot: the hive game
-A simulator of this season's game runs on your computer. You drive the red robot with the keyboard while its TeleOp behavior tree shows live next to the field, so you can see which nodes run as you drive, collect and shoot. The blue robot drives itself with the Auto.
-
-**1. Start it**, whichever way you set up:
-
-| Where | How |
-|-------|-----|
-| VS Code | **Run and Debug** (▷ in the sidebar) → **Hive game**, or **Terminal** → **Run Task…** → **Run hive game** |
-| Android Studio | Pick **Hive game** in the run configuration dropdown next to ▶ and press Run |
-| Terminal | `./gradlew :examples:hive` |
-
-**2. Open http://localhost:8765** (it opens by itself when not in a container), click the page, and press **Play**.
-
-**3. Drive:**
-
-| Keys | Does |
-|------|------|
-| <kbd>↑</kbd> <kbd>↓</kbd> | Drive forward / back |
-| <kbd>←</kbd> <kbd>→</kbd> | Turn |
-| <kbd>Q</kbd> <kbd>E</kbd> | Slide sideways |
-| <kbd>Shift</kbd> | Drive slowly while held |
-| <kbd>Space</kbd> | Intake, while held |
-| <kbd>F</kbd> | Shoot (hold to keep shooting) |
-| <kbd>A</kbd> | Line up a shot automatically, while held |
-| <kbd>P</kbd> / <kbd>R</kbd> | Play-pause / restart |
-
-Shoot into the cup at the **up** end of your hive: when one end is 20 units heavier (wiffle ball 1, softball 3) the hive pivots for +20 points. The dotted line in front of your robot turns green when a shot would land in the right cup. Use **⛶ Full screen** for just the field, and **Collapse** to fold the tree down to what matters. The full rules and how the tree is built are in [`examples/README.md`](../examples/README.md#the-hive-game).
-
-**If it doesn't start:**
-- *"Port 8765 is already in use"*: something else (often VS Code) has that port. Pick another and open that one instead: `./gradlew :examples:hive -Dvisualizer.port=8766`, then http://localhost:8766.
-- *"Unsupported class file major version"*: your Java is newer than this Gradle supports. Use JDK 17 or 21 (see [VS Code without a container](#vs-code-without-a-container)), for example by setting `JAVA_HOME` to it. The dev container already has the right one.
 
 ## VS Code tasks
 All under **Terminal** → **Run Task…**, in or out of the container:
@@ -162,9 +131,8 @@ All under **Terminal** → **Run Task…**, in or out of the container:
 | **Open the send-code page** | Opens the "Send code to the robot" page at http://localhost:8770 if it isn't running. In the dev container it starts by itself |
 | **Deploy to robot (USB)** | From the dev container: builds, installs through your computer's `adb` on the Control Hub plugged in by USB, and starts it (see [deploying from the container](#sending-code-from-the-dev-container)) |
 | **Test framework** | Runs the behavior tree and sdk unit tests (no robot needed) |
-| **Run examples** | Every laptop example (behavior tree basics, hive game, tuning demo) in one page at http://localhost:8765, picked from a drop-down (see [`examples/`](../examples/README.md#running-the-behavior-tree-visualizer)) |
+| **Run examples** | Every laptop example (behavior tree basics, a practice game, the tuning demo) in one page at http://localhost:8765, picked from a drop-down (see [`examples/`](../examples/README.md#running-the-behavior-tree-visualizer)) |
 | **Run tuning demo** | The sdk's auto-tuner on a simulated lift, arm or flywheel (see [Tuning](../sdk/README.md#tuning)) |
-| **Run hive game** | Drive a simulated robot through this season's game with the keyboard at http://localhost:8765 (see [above](#try-it-without-a-robot-the-hive-game)) |
 | **Get the digital twin's libraries again** | If the digital twin won't start |
 | **Refresh VS Code classpath** | Updates VS Code's view of the libraries |
 | **Clean** | Deletes build outputs |

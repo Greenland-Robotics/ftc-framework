@@ -55,7 +55,7 @@ The robot's name is at the top: check that it's yours.
 |---|---|
 | **Try my code** | Drives a pretend robot with your real code. No robot needed |
 | **Send code to the robot** | Puts your code on the real robot |
-| **Hive game**, **Tuning demo**, **All examples** | Press **Start**, wait, then press **Open it** |
+| Anything under **Play and learn** | Press **Start**, wait, then press **Open it** |
 | **Check my code** | Looks for mistakes and shows the file and line. Sends nothing |
 | **Run the tests** | Checks that the robot's building blocks still work |
 | **Something's not working** | More buttons, for fixing problems |
@@ -108,7 +108,7 @@ No cable? Join the robot's Wi-Fi and press **Connect over Wi-Fi** on the page. M
 This framework is the starting point for every robot, every year. **It isn't the place for a robot's code.** Do this once for each new robot:
 
 1. On [the framework's GitHub page](https://github.com/Greenland-Robotics/ftc-framework), press **Use this template → Create a new repository**.
-2. Name it after the robot and the year the season ends, like `Hilda-2027`.
+2. Name it after the robot and the year the season ends.
 3. [Set up your computer](docs/setup.md) with **that new repository's** address, and make all your changes there.
 4. Set the drive motor names and odometry in [`Constants.java`](pedro/src/pedro/Constants.java), send the code, then [check and tune the driving](pedro/README.md#tuning-a-new-robot).
 5. Add each mechanism to [`Robot.java`](robot/src/robot/Robot.java): usually one line with an [sdk part](sdk/README.md#parts), like `lift = register(new Lift(hw.motor("lift")).limits(0, 3000));`.
@@ -127,14 +127,14 @@ Some changes help every robot, every year: support for a new sensor, a new sdk p
 
 **First, in the robot's repository:** put the shared change in **its own commit**, with none of that robot's numbers or buttons in it. Try it on the robot and merge it. Then open the repository's **Commits** page on GitHub and copy the commit's ID.
 
-**Then, in a terminal on your computer.** This example brings a change over from `Hilda-2027`.
+**Then, in a terminal on your computer.** Use your robot's address from the green **Code** button on its GitHub page.
 
-1. Get the framework and tell it where Hilda is. You only do this once.
+1. Get the framework and tell it where this year's robot is. You only do this once for each robot.
    ```bash
    git clone https://github.com/Greenland-Robotics/ftc-framework.git ~/src/ftc-framework
    ```
    ```bash
-   cd ~/src/ftc-framework && git remote add hilda https://github.com/Greenland-Robotics/Hilda-2027.git
+   cd ~/src/ftc-framework && git remote add robot <your robot's address>
    ```
 2. Get the newest code from both, and start a branch named after your change.
    ```bash
@@ -158,9 +158,9 @@ Some changes help every robot, every year: support for a new sensor, a new sdk p
 | `CONFLICT` in code | Open the file, keep the right lines, `git add` it, then `git cherry-pick --continue`. Not sure? `git cherry-pick --abort` undoes it all. |
 | `is a merge but no -m option was given` | That ID is a whole pull request. Use `git cherry-pick -x -m 1 <commit ID>` to copy all of it, or pick the commits inside it one at a time. |
 
-**Robots that already exist don't get framework changes by themselves.** To bring one to this year's other robot, do the same steps the other way around: clone the robot's repository, and add the framework as the remote.
+**Robots that already exist don't get framework changes by themselves.** To bring one to a robot, do the same steps the other way around: clone the robot's repository, and add the framework as the remote.
 
-**Using Claude Code?** Ask: *"Bring the servo test from Hilda into the framework and open a PR."*
+**Using Claude Code?** Ask: *"Bring the new sensor from this year's robot into the framework and open a PR."*
 
 ## Repository map
 
@@ -218,7 +218,7 @@ Each folder's README explains what's inside and documents its classes.
 | Tune Pedro Pathing | [`pedro/README.md`](pedro/README.md#tuning-a-new-robot) |
 | Look up a node (`sequence`, `selector`, `retry`, ...) | [`framework/README.md`](framework/README.md#node-reference) |
 | Learn how behavior trees work, without a robot | Run the [behavior tree visualizer](examples/README.md#running-the-behavior-tree-visualizer) |
-| Practice the TeleOp and watch its tree, without a robot | Run the [hive game](docs/setup.md#try-it-without-a-robot-the-hive-game) |
+| Practice driving and watch a behavior tree, without a robot | **Play and learn** on the [home page](#open-the-home-page). More: [`examples/`](examples/README.md) |
 | Add a library | `build.dependencies.gradle` |
 
 ## How the modules fit together
