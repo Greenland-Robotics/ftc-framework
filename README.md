@@ -2,7 +2,7 @@
 
 A template for FIRST Tech Challenge robots. Build Autos and TeleOps as **behavior trees**: small building blocks ("drive this path", "collect a sample", "try this, otherwise that") combined into routines, instead of long `while` loops. Each mechanism is a **subsystem** that owns its hardware, and the **sdk** has ready-made ones for what most games need (lifts, arms, intakes, claws, flywheels, an Auto menu, a camera). [Pedro Pathing](https://pedropathing.com) handles driving and path following.
 
-Works with **Android Studio** and **VS Code**, including a dev container that needs no Java or Android SDK on your computer: just run `./open-workspace`.
+> **New computer? [Set it up first](docs/setup.md).** You do that once, with Android Studio **or** VS Code, not both. Then come back here.
 
 > **Writing code for this year's robot? Do it in that robot's own repository, not here.** Each robot gets its own copy of this framework: see [Make this year's robot](#make-this-years-robot).
 
@@ -10,81 +10,22 @@ Works with **Android Studio** and **VS Code**, including a dev container that ne
 
 ![Get started in five steps: set up your computer, open the home page, try your code on the pretend robot, send it to the real robot, drive](docs/images/getting-started.svg)
 
-**Before you start (a mentor, once for each robot):** [Make this year's robot](#make-this-years-robot)
+**Once**
 
-1. [Set up your computer](#set-up-your-computer): pick **one**, not both
-   - [Android Studio](#android-studio-windows-or-mac), **or**
-   - [VS Code](#vs-code): [on a Mac](#vs-code-on-a-mac) or [on Windows](#vs-code-on-windows)
-2. [Open the home page](#open-the-home-page), the way that matches what you picked
-   - [With Android Studio](#with-android-studio), **or**
-   - [With VS Code](#with-vs-code)
+1. [Set up your computer](docs/setup.md): [Android Studio](docs/setup.md#android-studio-windows-or-mac) **or** [VS Code](docs/setup.md#vs-code)
+
+**Every time you work**
+
+2. [Open the home page](#open-the-home-page): [with Android Studio](#with-android-studio) **or** [with VS Code](#with-vs-code)
 3. [Try your code without the robot](#try-your-code-without-the-robot)
 4. [Send code to the robot](#send-code-to-the-robot)
 5. [Drive with Generic TeleOp](#drive-with-generic-teleop)
 
-**Made something every robot could use?** [Share it with every robot](#share-a-change-with-every-robot)
+**When you need it**
 
-## Make this year's robot
-
-![The framework is copied once to make each robot's repository. Robot code is written there. Changes that help every year are cherry-picked back to the framework](docs/images/framework-and-robots.svg)
-
-This framework is the starting point for every robot, every year. **It isn't the place for a robot's code.** Do this once for each new robot:
-
-1. On [the framework's GitHub page](https://github.com/Greenland-Robotics/ftc-framework), press **Use this template → Create a new repository**.
-2. Name it after the robot and the year the season ends, like `Hilda-2027`.
-3. Clone **that new repository** in the next section, and make all your changes there.
-
-| Change | Where it goes |
-|---|---|
-| This robot's motor names, tuned numbers, buttons, Autos and TeleOps | The robot's repository |
-| This year's game | The robot's repository |
-| New hardware support, sdk parts, pictures and simulators, tools, fixes that help **every** year | The robot's repository first. Once it works, [share it with every robot](#share-a-change-with-every-robot) |
-
-## Set up your computer
-
-**Pick one: Android Studio or VS Code. You don't need both.** You only do this once.
-
-In both, "your repository's address" is the green **Code** button on **your robot's** GitHub page, not the framework's.
-
-### Android Studio (Windows or Mac)
-
-1. Install [Android Studio](https://developer.android.com/studio) and [Git](https://git-scm.com/downloads).
-2. In Android Studio, choose **File → New → Project from Version Control** (**Clone Repository** on the welcome screen) and paste your repository's address. Sign in to GitHub if it asks.
-3. Wait for the bar at the bottom to finish. The first time takes several minutes and needs internet.
-
-**Done!** Skip the VS Code part and go to [Open the home page](#with-android-studio).
-
-### VS Code
-
-Only if you did **not** pick Android Studio. Then pick your computer: [Mac](#vs-code-on-a-mac) or [Windows](#vs-code-on-windows).
-
-#### VS Code on a Mac
-
-Run all of these in the Mac's own **Terminal** app, not in VS Code. The second one installs everything that's missing (it asks first) and opens VS Code.
-```bash
-git clone <your repository's address> ~/src/my-robot
-```
-```bash
-cd ~/src/my-robot && ./open-workspace
-```
-Then go back to the **Terminal** app and install `adb`, the tool that sends code over a USB cable. It has to be on the Mac itself, because the dev container (VS Code's terminal) can't see USB.
-```bash
-brew install --cask android-platform-tools
-```
-```bash
-adb devices
-```
-If it says `brew: command not found`, run the commands Homebrew printed under "Next steps" when it was installed, then try again.
-
-**Done!** Go to [Open the home page](#with-vs-code).
-
-#### VS Code on Windows
-
-1. Install [Git](https://git-scm.com/downloads), [Docker Desktop](https://docs.docker.com/get-docker/), [VS Code](https://code.visualstudio.com) with its **Dev Containers** extension, and [platform-tools](https://developer.android.com/tools/releases/platform-tools) (unzip it and add its folder to your `PATH`).
-2. In VS Code, press `Ctrl+Shift+P`, choose **Git: Clone**, paste your repository's address, and open the folder.
-3. Press `Ctrl+Shift+P` again and choose **Dev Containers: Reopen in Container**. The first time takes several minutes.
-
-**Done!** Go to [Open the home page](#with-vs-code).
+- [Make this year's robot](#make-this-years-robot): a mentor does this once for each new robot
+- [Where do I...](#where-do-i) find, add or change something
+- [Share a change with every robot](#share-a-change-with-every-robot)
 
 ## Open the home page
 
@@ -100,7 +41,7 @@ The home page has a button for everything: try your code on a pretend robot, sen
 ### With VS Code
 
 1. Start the project:
-   - **Mac:** in the **Terminal** app, go to the project's folder and run `./open-workspace`.
+   - **Mac or Linux:** in the **Terminal** app, go to the project's folder and run `./open-workspace`.
    - **Windows:** run `adb devices` in **Windows PowerShell** (not VS Code's terminal), then reopen the project in its container.
 2. Go to **http://localhost:8800**.
 
@@ -145,7 +86,7 @@ Measured something on the real robot? Press **Robot settings** there, type it in
 | No page | [Open the home page](#open-the-home-page) again. |
 | The wrong robot's name at the top | That page belongs to another project. Close it, and open the page from this one. |
 
-No cable? Join the robot's Wi-Fi and press **Connect over Wi-Fi** on the page. More help is in the [setup guide](docs/setup.md).
+No cable? Join the robot's Wi-Fi and press **Connect over Wi-Fi** on the page. More help: [sending code from the dev container](docs/setup.md#sending-code-from-the-dev-container).
 
 ## Drive with Generic TeleOp
 
@@ -153,12 +94,32 @@ No cable? Join the robot's Wi-Fi and press **Connect over Wi-Fi** on the page. M
 
 ![Gamepad 1: the left stick drives, the right stick turns, and holding the right bumper is slow](docs/images/generic-teleop-controls.svg)
 
-1. **New robot?** Set the motor names and odometry in [`Constants.java`](pedro/src/pedro/Constants.java). Then run **Drive test** and [check that the wheels turn the right way](pedro/README.md#tuning-a-new-robot).
+1. **New robot?** First [set its motor names and check that the wheels turn the right way](pedro/README.md#tuning-a-new-robot).
 2. On the Driver Station, pick **Generic TeleOp** and press **INIT**.
 3. Press **START + A** on the gamepad (**OPTIONS + ✕** on PlayStation), so it's gamepad 1.
 4. Press **▶** and drive. Small stick movements are gentle, and the robot speeds up smoothly.
 
 **Add your own buttons** (in your robot's repository): add a part in [`Robot.java`](robot/src/robot/Robot.java), then give it a button in [`GenericTeleOp.java`](robot/src/robot/opmode/GenericTeleOp.java). Both files have lines to start from: take away the `//`.
+
+## Make this year's robot
+
+![The framework is copied once to make each robot's repository. Robot code is written there. Changes that help every year are cherry-picked back to the framework](docs/images/framework-and-robots.svg)
+
+This framework is the starting point for every robot, every year. **It isn't the place for a robot's code.** Do this once for each new robot:
+
+1. On [the framework's GitHub page](https://github.com/Greenland-Robotics/ftc-framework), press **Use this template → Create a new repository**.
+2. Name it after the robot and the year the season ends, like `Hilda-2027`.
+3. [Set up your computer](docs/setup.md) with **that new repository's** address, and make all your changes there.
+4. Set the drive motor names and odometry in [`Constants.java`](pedro/src/pedro/Constants.java), send the code, then [check and tune the driving](pedro/README.md#tuning-a-new-robot).
+5. Add each mechanism to [`Robot.java`](robot/src/robot/Robot.java): usually one line with an [sdk part](sdk/README.md#parts), like `lift = register(new Lift(hw.motor("lift")).limits(0, 3000));`.
+6. Add your buttons to [Generic TeleOp](#drive-with-generic-teleop). For an Auto, or another TeleOp, copy a boilerplate from [`examples/ftc/`](examples/ftc/) into `robot/src/robot/opmode/`. See the [robot guide](robot/README.md).
+7. Rewrite the new repository's README for that robot: link to the [setup guide](docs/setup.md) first, keep [Open the home page](#open-the-home-page), [Try your code](#try-your-code-without-the-robot) and [Send code](#send-code-to-the-robot), and add its game, buttons and configuration names. General docs stay here in the framework.
+
+| Change | Where it goes |
+|---|---|
+| This robot's motor names, tuned numbers, buttons, Autos and TeleOps | The robot's repository |
+| This year's game | The robot's repository |
+| New hardware support, sdk parts, pictures and simulators, tools, fixes that help **every** year | The robot's repository first. Once it works, [share it with every robot](#share-a-change-with-every-robot) |
 
 ## Share a change with every robot
 
@@ -230,7 +191,7 @@ ftc-framework/
 | [`twin/`](twin/README.md) | The digital twin: runs your real OpModes on a simulated robot and field, live as you save | `robot.xml` and `robot.properties` when the robot changes; the game once a season |
 | [`docs/`](docs/setup.md) | Setup guide and licenses | Never |
 | `FtcRobotController/` | The FTC Robot Controller app shell | Never |
-| `open-workspace`, [`scripts/`](scripts/bootstrap.sh), [`.devcontainer/`](.devcontainer/) | The dev container and the scripts that set it up. See [setup option A](docs/setup.md#a-vs-code-dev-container-recommended) | Rarely |
+| `open-workspace`, [`scripts/`](scripts/bootstrap.sh), [`.devcontainer/`](.devcontainer/) | The dev container and the scripts that set it up. See [how it works](docs/setup.md#how-the-dev-container-works) | Rarely |
 | [`.claude/skills/`](.claude/skills/greenland-ftc/SKILL.md) | The `greenland-ftc` skill: how the team changes, tests and ships code, for [Claude Code](#using-claude-code) | When the process changes |
 
 Each folder's README explains what's inside and documents its classes.
@@ -239,7 +200,8 @@ Each folder's README explains what's inside and documents its classes.
 
 | I want to... | Go to |
 |--------------|-------|
-| Set up my computer and deploy to the robot | [Send code to the robot](#send-code-to-the-robot), in Android Studio or VS Code. Details: [`docs/setup.md`](docs/setup.md) |
+| Set up a new computer | The [setup guide](docs/setup.md) |
+| Send code to the robot | [Send code to the robot](#send-code-to-the-robot) |
 | Read this year's game rules | The [FTC Competition Manual](https://ftc-resources.firstinspires.org/ftc/game/manual). Older games: [past seasons](https://ftc-resources.firstinspires.org/ftc/archive) |
 | Share a change with every robot | [Cherry-pick it into the framework](#share-a-change-with-every-robot) |
 | Find a button for anything | The [home page](#open-the-home-page) |
@@ -258,15 +220,6 @@ Each folder's README explains what's inside and documents its classes.
 | Learn how behavior trees work, without a robot | Run the [behavior tree visualizer](examples/README.md#running-the-behavior-tree-visualizer) |
 | Practice the TeleOp and watch its tree, without a robot | Run the [hive game](docs/setup.md#try-it-without-a-robot-the-hive-game) |
 | Add a library | `build.dependencies.gradle` |
-
-## Quick start
-1. [Make this year's robot](#make-this-years-robot): its own repository, made from this one. Then [set up your computer](#set-up-your-computer).
-2. Set your drive motor names and odometry in [`Constants.java`](pedro/src/pedro/Constants.java), deploy, and run the **Pedro Pathing tuning** OpMode.
-3. Add each mechanism to [`Robot.java`](robot/src/robot/Robot.java): usually one line with an [sdk part](sdk/README.md#parts), e.g. `lift = register(new Lift(hw.motor("lift")).limits(0, 3000));`.
-4. Drive with [Generic TeleOp](#drive-with-generic-teleop) and add your buttons to it. For an Auto, or another TeleOp, copy `BoilerplateAuto.java` / `BoilerplateTeleOp.java` from [`examples/ftc/`](examples/ftc/) into `robot/src/robot/opmode/` and build your behavior trees. See the [robot guide](robot/README.md).
-5. Rewrite your repository's README for your robot: keep [Set up your computer](#set-up-your-computer) first, then [Open the home page](#open-the-home-page) and [Send code to the robot](#send-code-to-the-robot), and add its game, buttons and configuration names. General docs stay here in the framework.
-
-**No robot yet?** Right after cloning, run the hive game simulator: play a match of this season's game (watch the Auto, then drive the TeleOp with the keyboard) and watch the behavior tree react live. In a terminal, run `./gradlew :examples:hive` and open http://localhost:8765, or see [how to run it from VS Code or Android Studio](docs/setup.md#try-it-without-a-robot-the-hive-game).
 
 ## How the modules fit together
 
