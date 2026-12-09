@@ -70,7 +70,7 @@ Everything is in the `sdk` package, in [`src/sdk/`](src/sdk/):
 | [`sdk.hardware`](src/sdk/hardware/) | `Motor`, `Servo` (what parts talk to), `MotorPair` (two motors as one), `PieceColor`, `SimMotor` (a pretend motor with physics) | No |
 | [`sdk.ftc`](src/sdk/ftc/) | `Hardware` (gets motors/servos/sensors by name), `GamepadController`, `Camera`, `TagReader`, `PropFinder`, `Tuning` (the robot's tuning file) | **Yes, and only this one** |
 
-**The one rule:** only `sdk.ftc` touches the FTC SDK. Parts talk to the tiny `Motor` and `Servo` interfaces, and `sdk.ftc` plugs real hardware into them. That is why the parts are unit-tested on a laptop (`./gradlew :sdk:testDebugUnitTest`) and why the [hive simulator](../examples/README.md#the-hive-game) runs them with pretend motors. The hive build compiles the sdk without `sdk/ftc/`, so an FTC import anywhere else fails that build straight away.
+**The one rule:** only `sdk.ftc` touches the FTC SDK. Parts talk to the tiny `Motor` and `Servo` interfaces, and `sdk.ftc` plugs real hardware into them. That is why the parts are unit-tested on a laptop (`./gradlew :sdk:testDebugUnitTest`) and why the [laptop examples](../examples/README.md) runs them with pretend motors. The hive build compiles the sdk without `sdk/ftc/`, so an FTC import anywhere else fails that build straight away.
 
 ---
 
@@ -357,7 +357,7 @@ public class Scorer implements Subsystem {
 }
 ```
 
-The [season examples](../examples/ftc/seasons/) all do this (`Launcher`, `SampleIntake`, `Scorer`, `PixelScorer`), and so does the hive game's `Intake` and `Shooter`.
+The [season examples](../examples/ftc/seasons/) all do this (`Launcher`, `SampleIntake`, `Scorer`, `PixelScorer`).
 
 **3. Write it raw** when no part fits: a subsystem with its own [`Action`](../framework/README.md#writing-your-own-action), like [`examples/ftc/Intake.java`](../examples/ftc/Intake.java). Get its hardware with `hw.motor(...)`, `hw.servo(...)` or `hw.device(SomeFtcClass.class, "name")` so a wrong name still fails clearly. It goes in the same trees as the parts.
 

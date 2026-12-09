@@ -14,7 +14,7 @@ import java.util.function.DoubleSupplier;
  * and right is positive, and a small {@link #deadband} around the middle reads as 0 so a
  * worn stick doesn't creep.
  *
- * <p>On the robot, {@code ftc.GamepadController} reads a real gamepad. Anything else (the hive
+ * <p>On the robot, {@code ftc.GamepadController} reads a real gamepad. Anything else (a game
  * simulator's keyboard, a test) extends this class and answers {@link #isDown} and {@link #raw}.
  * PlayStation names work too: {@code cross()} is {@code a()}, {@code circle()} is {@code b()}...
  */

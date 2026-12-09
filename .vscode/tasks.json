@@ -80,20 +80,11 @@
     },
     {
       "label": "Run examples",
-      "detail": "Every laptop example (behavior tree basics, hive game, tuning demo) in one page at http://localhost:8765",
+      "detail": "Every laptop example (behavior tree basics, tuning demo) in one page at http://localhost:8765",
       "type": "shell",
       "command": "./gradlew",
       "windows": { "command": ".\\gradlew.bat" },
       "args": [":examples:run"],
-      "problemMatcher": []
-    },
-    {
-      "label": "Run hive game",
-      "detail": "Drive a simulated robot through the hive game with the keyboard at http://localhost:8765",
-      "type": "shell",
-      "command": "./gradlew",
-      "windows": { "command": ".\\gradlew.bat" },
-      "args": [":examples:hive"],
       "problemMatcher": []
     },
     {

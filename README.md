@@ -2,72 +2,65 @@
 
 A template for FIRST Tech Challenge robots. Build Autos and TeleOps as **behavior trees**: small building blocks ("drive this path", "collect a sample", "try this, otherwise that") combined into routines, instead of long `while` loops. Each mechanism is a **subsystem** that owns its hardware, and the **sdk** has ready-made ones for what most games need (lifts, arms, intakes, claws, flywheels, an Auto menu, a camera). [Pedro Pathing](https://pedropathing.com) handles driving and path following.
 
-Works with **Android Studio** and **VS Code**, including a dev container that needs no Java or Android SDK on your computer: just run `./open-workspace`.
+> **New computer? [Set it up first](docs/setup.md).** You do that once, with Android Studio **or** VS Code, not both. Then come back here.
+
+> **Writing code for this year's robot? Do it in that robot's own repository, not here.** Each robot gets its own copy of this framework: see [Make this year's robot](#make-this-years-robot).
+
+**The game:** [this year's FTC Competition Manual](https://ftc-resources.firstinspires.org/ftc/game/manual) · [web version](https://ftc-resources.firstinspires.org/ftc/game/cm-html) · [team updates and field drawings](https://ftc-resources.firstinspires.org/ftc/game) · [every past game](https://ftc-resources.firstinspires.org/ftc/archive)
 
 ![Get started in five steps: set up your computer, open the home page, try your code on the pretend robot, send it to the real robot, drive](docs/images/getting-started.svg)
 
-1. [Set up your computer](#set-up-your-computer)
-2. [Open the home page](#open-the-home-page)
+**Once**
+
+1. [Set up your computer](docs/setup.md): [Android Studio](docs/setup.md#android-studio-windows-or-mac) **or** [VS Code](docs/setup.md#vs-code)
+
+**Every time you work**
+
+2. [Open the home page](#open-the-home-page): [with Android Studio](#with-android-studio) **or** [with VS Code](#with-vs-code)
 3. [Try your code without the robot](#try-your-code-without-the-robot)
 4. [Send code to the robot](#send-code-to-the-robot)
 5. [Drive with Generic TeleOp](#drive-with-generic-teleop)
 
-## Set up your computer
+**When you need it**
 
-Pick **one**. You only do this once.
-
-### Android Studio (Windows or Mac)
-
-1. Install [Android Studio](https://developer.android.com/studio) and [Git](https://git-scm.com/downloads).
-2. In Android Studio, choose **File → New → Project from Version Control** (**Clone Repository** on the welcome screen) and paste your repository's address (the green **Code** button on GitHub). Sign in to GitHub if it asks.
-3. Wait for the bar at the bottom to finish. The first time takes several minutes and needs internet.
-
-### VS Code on a Mac
-
-Run all of these in the Mac's own **Terminal** app, not in VS Code. The second one installs everything that's missing (it asks first) and opens VS Code.
-```bash
-git clone <your repository URL> ~/src/my-robot
-```
-```bash
-cd ~/src/my-robot && ./open-workspace
-```
-Then go back to the **Terminal** app and install `adb`, the tool that sends code over a USB cable. It has to be on the Mac itself, because the dev container (VS Code's terminal) can't see USB.
-```bash
-brew install --cask android-platform-tools
-```
-```bash
-adb devices
-```
-If it says `brew: command not found`, run the commands Homebrew printed under "Next steps" when it was installed, then try again.
-
-### VS Code on Windows
-
-1. Install [Git](https://git-scm.com/downloads), [Docker Desktop](https://docs.docker.com/get-docker/), [VS Code](https://code.visualstudio.com) with its **Dev Containers** extension, and [platform-tools](https://developer.android.com/tools/releases/platform-tools) (unzip it and add its folder to your `PATH`).
-2. In VS Code, press `Ctrl+Shift+P`, choose **Git: Clone**, paste the same address as above, and open the folder.
-3. Press `Ctrl+Shift+P` again and choose **Dev Containers: Reopen in Container**. The first time takes several minutes.
+- [Make this year's robot](#make-this-years-robot): a mentor does this once for each new robot
+- [Where do I...](#where-do-i) find, add or change something
+- [Share a change with every robot](#share-a-change-with-every-robot)
 
 ## Open the home page
 
 The home page has a button for everything: try your code on a pretend robot, send it to the real one, play, and check your work.
 
-- **Android Studio:** in the drop-down next to the green ▶ at the top, pick **Home page** and press ▶. Leave it running while you work; press the red ■ when you're done.
-- **VS Code on a Mac:** in the **Terminal** app, go to the project's folder and run `./open-workspace`, then go to **http://localhost:8800**.
-- **VS Code on Windows:** run `adb devices` in **Windows PowerShell** (not VS Code's terminal), reopen the project in its container, then go to **http://localhost:8800**.
+### With Android Studio
 
-It opens in your browser. The robot's name is at the top: check that it's yours.
+1. In the drop-down next to the green ▶ at the top, pick **Home page** and press ▶. It opens in your browser.
+2. Leave it running while you work. Press the red ■ when you're done.
+
+**Page gone?** Run **Home page** again.
+
+### With VS Code
+
+1. Start the project:
+   - **Mac or Linux:** in the **Terminal** app, go to the project's folder and run `./open-workspace`.
+   - **Windows:** run `adb devices` in **Windows PowerShell** (not VS Code's terminal), then reopen the project in its container.
+2. Go to **http://localhost:8800**.
+
+**Page gone?** **Terminal → Run Task… → Open the home page**, then go to http://localhost:8800.
+
+### What the buttons do
+
+The robot's name is at the top: check that it's yours.
 
 | Press | What it does |
 |---|---|
 | **Try my code** | Drives a pretend robot with your real code. No robot needed |
 | **Send code to the robot** | Puts your code on the real robot |
-| **Hive game**, **Tuning demo**, **All examples** | Press **Start**, wait, then press **Open it** |
+| Anything under **Play and learn** | Press **Start**, wait, then press **Open it** |
 | **Check my code** | Looks for mistakes and shows the file and line. Sends nothing |
 | **Run the tests** | Checks that the robot's building blocks still work |
 | **Something's not working** | More buttons, for fixing problems |
 
 A big button says **Starting...**? Wait until that goes away. The very first time, the pretend robot needs a few minutes and internet. To get back from another page, press **← Home page** at the top or bottom of it.
-
-**No home page?** Android Studio: run **Home page** again. VS Code: **Terminal → Run Task… → Open the home page**, then go to http://localhost:8800.
 
 ## Try your code without the robot
 
@@ -90,10 +83,10 @@ Measured something on the real robot? Press **Robot settings** there, type it in
 |---|---|
 | **Can't find** the robot | Follow the steps on the page. Often it's a charge-only cable: try another. |
 | **Your code has a mistake in it** | Fix the file and line it shows, then send again. |
-| No page | Android Studio: run **Home page** again. VS Code: **Terminal → Run Task… → Open the home page**. |
+| No page | [Open the home page](#open-the-home-page) again. |
 | The wrong robot's name at the top | That page belongs to another project. Close it, and open the page from this one. |
 
-No cable? Join the robot's Wi-Fi and press **Connect over Wi-Fi** on the page. More help is in the [setup guide](docs/setup.md).
+No cable? Join the robot's Wi-Fi and press **Connect over Wi-Fi** on the page. More help: [sending code from the dev container](docs/setup.md#sending-code-from-the-dev-container).
 
 ## Drive with Generic TeleOp
 
@@ -101,12 +94,73 @@ No cable? Join the robot's Wi-Fi and press **Connect over Wi-Fi** on the page. M
 
 ![Gamepad 1: the left stick drives, the right stick turns, and holding the right bumper is slow](docs/images/generic-teleop-controls.svg)
 
-1. **New robot?** Set the motor names and odometry in [`Constants.java`](pedro/src/pedro/Constants.java). Then run **Drive test** and [check that the wheels turn the right way](pedro/README.md#tuning-a-new-robot).
+1. **New robot?** First [set its motor names and check that the wheels turn the right way](pedro/README.md#tuning-a-new-robot).
 2. On the Driver Station, pick **Generic TeleOp** and press **INIT**.
 3. Press **START + A** on the gamepad (**OPTIONS + ✕** on PlayStation), so it's gamepad 1.
 4. Press **▶** and drive. Small stick movements are gentle, and the robot speeds up smoothly.
 
-**Add your own buttons:** add a part in [`Robot.java`](robot/src/robot/Robot.java), then give it a button in [`GenericTeleOp.java`](robot/src/robot/opmode/GenericTeleOp.java). Both files have lines to start from: take away the `//`.
+**Add your own buttons** (in your robot's repository): add a part in [`Robot.java`](robot/src/robot/Robot.java), then give it a button in [`GenericTeleOp.java`](robot/src/robot/opmode/GenericTeleOp.java). Both files have lines to start from: take away the `//`.
+
+## Make this year's robot
+
+![The framework is copied once to make each robot's repository. Robot code is written there. Changes that help every year are cherry-picked back to the framework](docs/images/framework-and-robots.svg)
+
+This framework is the starting point for every robot, every year. **It isn't the place for a robot's code.** Do this once for each new robot:
+
+1. On [the framework's GitHub page](https://github.com/Greenland-Robotics/ftc-framework), press **Use this template → Create a new repository**.
+2. Name it after the robot and the year the season ends.
+3. [Set up your computer](docs/setup.md) with **that new repository's** address, and make all your changes there.
+4. Set the drive motor names and odometry in [`Constants.java`](pedro/src/pedro/Constants.java), send the code, then [check and tune the driving](pedro/README.md#tuning-a-new-robot).
+5. Add each mechanism to [`Robot.java`](robot/src/robot/Robot.java): usually one line with an [sdk part](sdk/README.md#parts), like `lift = register(new Lift(hw.motor("lift")).limits(0, 3000));`.
+6. Add your buttons to [Generic TeleOp](#drive-with-generic-teleop). For an Auto, or another TeleOp, copy a boilerplate from [`examples/ftc/`](examples/ftc/) into `robot/src/robot/opmode/`. See the [robot guide](robot/README.md).
+7. Rewrite the new repository's README for that robot: link to the [setup guide](docs/setup.md) first, keep [Open the home page](#open-the-home-page), [Try your code](#try-your-code-without-the-robot) and [Send code](#send-code-to-the-robot), and add its game, buttons and configuration names. General docs stay here in the framework.
+
+| Change | Where it goes |
+|---|---|
+| This robot's motor names, tuned numbers, buttons, Autos and TeleOps | The robot's repository |
+| This year's game | The robot's repository |
+| New hardware support, sdk parts, pictures and simulators, tools, fixes that help **every** year | The robot's repository first. Once it works, [share it with every robot](#share-a-change-with-every-robot) |
+
+## Share a change with every robot
+
+Some changes help every robot, every year: support for a new sensor, a new sdk part, a better simulator, a fix. Copy those from the robot's repository into this framework with `git cherry-pick`, so next year's robot starts with them.
+
+**First, in the robot's repository:** put the shared change in **its own commit**, with none of that robot's numbers or buttons in it. Try it on the robot and merge it. Then open the repository's **Commits** page on GitHub and copy the commit's ID.
+
+**Then, in a terminal on your computer.** Use your robot's address from the green **Code** button on its GitHub page.
+
+1. Get the framework and tell it where this year's robot is. You only do this once for each robot.
+   ```bash
+   git clone https://github.com/Greenland-Robotics/ftc-framework.git ~/src/ftc-framework
+   ```
+   ```bash
+   cd ~/src/ftc-framework && git remote add robot <your robot's address>
+   ```
+2. Get the newest code from both, and start a branch named after your change.
+   ```bash
+   git fetch --all
+   ```
+   ```bash
+   git switch -c my-change origin/main
+   ```
+3. Copy the commit over. `-x` writes down where it came from.
+   ```bash
+   git cherry-pick -x <commit ID>
+   ```
+4. Push it, then open a pull request on GitHub. Merge it when the checks pass.
+   ```bash
+   git push -u origin HEAD
+   ```
+
+| If git says... | Do this |
+|---|---|
+| `CONFLICT` in a `README.md` | Normal: each robot's README is different. Keep the framework's with `git checkout --ours README.md` (use the path git shows), add your change to it by hand, then `git add` it and run `git cherry-pick --continue`. |
+| `CONFLICT` in code | Open the file, keep the right lines, `git add` it, then `git cherry-pick --continue`. Not sure? `git cherry-pick --abort` undoes it all. |
+| `is a merge but no -m option was given` | That ID is a whole pull request. Use `git cherry-pick -x -m 1 <commit ID>` to copy all of it, or pick the commits inside it one at a time. |
+
+**Robots that already exist don't get framework changes by themselves.** To bring one to a robot, do the same steps the other way around: clone the robot's repository, and add the framework as the remote.
+
+**Using Claude Code?** Ask: *"Bring the new sensor from this year's robot into the framework and open a PR."*
 
 ## Repository map
 
@@ -137,7 +191,7 @@ ftc-framework/
 | [`twin/`](twin/README.md) | The digital twin: runs your real OpModes on a simulated robot and field, live as you save | `robot.xml` and `robot.properties` when the robot changes; the game once a season |
 | [`docs/`](docs/setup.md) | Setup guide and licenses | Never |
 | `FtcRobotController/` | The FTC Robot Controller app shell | Never |
-| `open-workspace`, [`scripts/`](scripts/bootstrap.sh), [`.devcontainer/`](.devcontainer/) | The dev container and the scripts that set it up. See [setup option A](docs/setup.md#a-vs-code-dev-container-recommended) | Rarely |
+| `open-workspace`, [`scripts/`](scripts/bootstrap.sh), [`.devcontainer/`](.devcontainer/) | The dev container and the scripts that set it up. See [how it works](docs/setup.md#how-the-dev-container-works) | Rarely |
 | [`.claude/skills/`](.claude/skills/greenland-ftc/SKILL.md) | The `greenland-ftc` skill: how the team changes, tests and ships code, for [Claude Code](#using-claude-code) | When the process changes |
 
 Each folder's README explains what's inside and documents its classes.
@@ -146,7 +200,10 @@ Each folder's README explains what's inside and documents its classes.
 
 | I want to... | Go to |
 |--------------|-------|
-| Set up my computer and deploy to the robot | [Send code to the robot](#send-code-to-the-robot), in Android Studio or VS Code. Details: [`docs/setup.md`](docs/setup.md) |
+| Set up a new computer | The [setup guide](docs/setup.md) |
+| Send code to the robot | [Send code to the robot](#send-code-to-the-robot) |
+| Read this year's game rules | The [FTC Competition Manual](https://ftc-resources.firstinspires.org/ftc/game/manual). Older games: [past seasons](https://ftc-resources.firstinspires.org/ftc/archive) |
+| Share a change with every robot | [Cherry-pick it into the framework](#share-a-change-with-every-robot) |
 | Find a button for anything | The [home page](#open-the-home-page) |
 | Try my code without the robot | The [digital twin](twin/README.md) |
 | Set up a new season's game | Type `/new-game` in [Claude Code](#using-claude-code) |
@@ -161,17 +218,9 @@ Each folder's README explains what's inside and documents its classes.
 | Tune Pedro Pathing | [`pedro/README.md`](pedro/README.md#tuning-a-new-robot) |
 | Look up a node (`sequence`, `selector`, `retry`, ...) | [`framework/README.md`](framework/README.md#node-reference) |
 | Learn how behavior trees work, without a robot | Run the [behavior tree visualizer](examples/README.md#running-the-behavior-tree-visualizer) |
-| Practice the TeleOp and watch its tree, without a robot | Run the [hive game](docs/setup.md#try-it-without-a-robot-the-hive-game) |
+| Watch a behavior tree run, without a robot | **Play and learn** on the [home page](#open-the-home-page). More: [`examples/`](examples/README.md) |
+| Add this year's game | [Add a game](examples/README.md#add-a-game), in your robot's repository |
 | Add a library | `build.dependencies.gradle` |
-
-## Quick start
-1. Click **Use this template** on GitHub to create your team's repository, then [set up your computer](#set-up-your-computer).
-2. Set your drive motor names and odometry in [`Constants.java`](pedro/src/pedro/Constants.java), deploy, and run the **Pedro Pathing tuning** OpMode.
-3. Add each mechanism to [`Robot.java`](robot/src/robot/Robot.java): usually one line with an [sdk part](sdk/README.md#parts), e.g. `lift = register(new Lift(hw.motor("lift")).limits(0, 3000));`.
-4. Drive with [Generic TeleOp](#drive-with-generic-teleop) and add your buttons to it. For an Auto, or another TeleOp, copy `BoilerplateAuto.java` / `BoilerplateTeleOp.java` from [`examples/ftc/`](examples/ftc/) into `robot/src/robot/opmode/` and build your behavior trees. See the [robot guide](robot/README.md).
-5. Rewrite your repository's README for your robot: keep [Set up your computer](#set-up-your-computer) first, then [Open the home page](#open-the-home-page) and [Send code to the robot](#send-code-to-the-robot), and add its game, buttons and configuration names. General docs stay here in the framework.
-
-**No robot yet?** Right after cloning, run the hive game simulator: play a match of this season's game (watch the Auto, then drive the TeleOp with the keyboard) and watch the behavior tree react live. In a terminal, run `./gradlew :examples:hive` and open http://localhost:8765, or see [how to run it from VS Code or Android Studio](docs/setup.md#try-it-without-a-robot-the-hive-game).
 
 ## How the modules fit together
 
@@ -193,7 +242,7 @@ robot ──► pedro ──► sdk ──► framework
 
 ## Using Claude Code
 
-This repo comes with a [Claude Code](https://claude.com/claude-code) skill, [`greenland-ftc`](.claude/skills/greenland-ftc/SKILL.md). It tells Claude how the team's repos fit together, whether a change belongs in the template and every robot or in this robot only, how to test it, and how to open the pull requests. It's also a good read for mentors.
+This repo comes with a [Claude Code](https://claude.com/claude-code) skill, [`greenland-ftc`](.claude/skills/greenland-ftc/SKILL.md). It tells Claude how the team's repos fit together, whether a change belongs in this robot only or in the framework for every year, how to test it, and how to open the pull requests. It's also a good read for mentors.
 
 To use it, open Claude Code in this repo's folder (in a terminal, `cd` into the repo and run `claude`; or open the folder in the Claude desktop app's Code tab or the VS Code extension). Then either:
 - **Just ask.** Describe the change, for example *"add a second intake servo"* or *"should the new climber go in the template?"*. Claude loads the skill on its own when the task is about this code.
@@ -205,6 +254,7 @@ To check it's there, type `/` and look for `greenland-ftc` in the list. If the s
 - Each module's README documents its classes with purpose, usage and examples.
 - For detailed code reference, browse the `.java` files in each module's `src/` folder.
 - For path generation, use the [Pedro Pathing Visualizer](https://visualizer.pedropathing.com).
+- For the game's rules, see the [FTC Competition Manual](https://ftc-resources.firstinspires.org/ftc/game/manual).
 - For FTC SDK reference, see [FTC documentation](https://ftc-docs.firstinspires.org/).
 - For advanced help, use an AI such as [Claude](https://claude.ai) or [ChatGPT](https://chatgpt.com) with your code attached
 - If nothing else works, ask Josh.

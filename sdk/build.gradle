@@ -6,7 +6,7 @@
 //
 // One rule keeps it testable: only sdk.ftc (src/sdk/ftc/) may use the FTC SDK. Everything else
 // is plain Java that talks to the small sdk.hardware interfaces, so it runs in unit tests and in
-// the hive simulator (examples/build.gradle compiles it without sdk/ftc, so a stray FTC import
+// the laptop examples (examples/build.gradle compiles it without sdk/ftc, so a stray FTC import
 // outside sdk.ftc breaks that build straight away).
 //
 //      ./gradlew :sdk:testDebugUnitTest

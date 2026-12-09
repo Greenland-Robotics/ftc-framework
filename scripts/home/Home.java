@@ -50,8 +50,6 @@ public class Home {
                     List.of(JAVA, "-Dtwin.browser=false", "twin/Twin.java")),
             new Tool("deploy", Kind.PAGE, "Send code to the robot", "Put your code on the real robot.",
                     List.of(JAVA, "scripts/deploy-page/DeployPage.java")),
-            new Tool("hive", Kind.PLAY, "Hive game", "Play a match with the keyboard, and watch the robot decide what to do.",
-                    gradle("-q", "-Dvisualizer.browser=false", ":examples:hive")),
             new Tool("tune", Kind.PLAY, "Tuning demo", "Watch a pretend lift, arm or flywheel tune itself.",
                     gradle("-q", "-Dvisualizer.browser=false", ":examples:tune")),
             new Tool("examples", Kind.PLAY, "All examples", "See how behavior trees work, one step at a time.",

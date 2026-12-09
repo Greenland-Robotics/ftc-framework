@@ -1,4 +1,3 @@
-import hive.HiveMatch;
 import tunedemo.TuneDemo;
 import visualizer.TreeVisualizer;
 
@@ -24,7 +23,6 @@ public final class Examples {
         }
         new TreeVisualizer()
                 .example("Behavior tree basics", BehaviorBasics::setUp)
-                .example("Hive game", HiveMatch::setUp)
                 .example("Tuning demo (sdk auto-tuner)", TuneDemo::setUp)
                 .start();
     }
