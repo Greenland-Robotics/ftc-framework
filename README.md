@@ -4,6 +4,14 @@ A template for FIRST Tech Challenge robots. Build Autos and TeleOps as **behavio
 
 Works with **Android Studio** and **VS Code**, including a dev container that needs no Java or Android SDK on your computer: just run `./open-workspace`.
 
+![Get started in five steps: set up your computer, open the home page, try your code on the pretend robot, send it to the real robot, drive](docs/images/getting-started.svg)
+
+1. [Set up your computer](#set-up-your-computer)
+2. [Open the home page](#open-the-home-page)
+3. [Try your code without the robot](#try-your-code-without-the-robot)
+4. [Send code to the robot](#send-code-to-the-robot)
+5. [Drive with Generic TeleOp](#drive-with-generic-teleop)
+
 ## Set up your computer
 
 Pick **one**. You only do this once.
@@ -64,8 +72,10 @@ A big button says **Starting...**? Wait until that goes away. The very first tim
 ## Try your code without the robot
 
 1. On the home page, press **Try my code**.
-2. Pick an OpMode, press **INIT**, then **▶ Start**.
+2. Pick an OpMode (start with **Generic TeleOp**), press **INIT**, then **▶ Start**. Drive with **W A S D**, turn with **Q** and **E**, and hold the left **Shift** key for slow.
 3. Change your code and save it. The pretend robot runs the new code by itself.
+
+![The digital twin running Generic TeleOp: the OpMode picker at the top, the robot on the field, and the Driver Station text on the right](docs/images/twin-generic-teleop.png)
 
 Measured something on the real robot? Press **Robot settings** there, type it in and save. Then commit `twin/robot.properties`. [More about the digital twin](twin/README.md).
 
@@ -84,6 +94,19 @@ Measured something on the real robot? Press **Robot settings** there, type it in
 | The wrong robot's name at the top | That page belongs to another project. Close it, and open the page from this one. |
 
 No cable? Join the robot's Wi-Fi and press **Connect over Wi-Fi** on the page. More help is in the [setup guide](docs/setup.md).
+
+## Drive with Generic TeleOp
+
+**Generic TeleOp** is ready to drive a mecanum robot. No code to write.
+
+![Gamepad 1: the left stick drives, the right stick turns, and holding the right bumper is slow](docs/images/generic-teleop-controls.svg)
+
+1. **New robot?** Set the motor names and odometry in [`Constants.java`](pedro/src/pedro/Constants.java). Then run **Drive test** and [check that the wheels turn the right way](pedro/README.md#tuning-a-new-robot).
+2. On the Driver Station, pick **Generic TeleOp** and press **INIT**.
+3. Press **START + A** on the gamepad (**OPTIONS + ✕** on PlayStation), so it's gamepad 1.
+4. Press **▶** and drive. Small stick movements are gentle, and the robot speeds up smoothly.
+
+**Add your own buttons:** add a part in [`Robot.java`](robot/src/robot/Robot.java), then give it a button in [`GenericTeleOp.java`](robot/src/robot/opmode/GenericTeleOp.java). Both files have lines to start from: take away the `//`.
 
 ## Repository map
 
@@ -127,7 +150,8 @@ Each folder's README explains what's inside and documents its classes.
 | Find a button for anything | The [home page](#open-the-home-page) |
 | Try my code without the robot | The [digital twin](twin/README.md) |
 | Set up a new season's game | Type `/new-game` in [Claude Code](#using-claude-code) |
-| Write an Auto or TeleOp | Copy a boilerplate from [`examples/ftc/`](examples/ftc/) into [`robot/src/robot/opmode/`](robot/src/robot/opmode/) |
+| Drive right away | [Generic TeleOp](#drive-with-generic-teleop) |
+| Write an Auto or TeleOp | Add buttons to [`GenericTeleOp.java`](robot/src/robot/opmode/GenericTeleOp.java), or copy a boilerplate from [`examples/ftc/`](examples/ftc/) into [`robot/src/robot/opmode/`](robot/src/robot/opmode/) |
 | Add a mechanism (motors, servos, sensors) | An [sdk part](sdk/README.md#parts) (`Lift`, `Arm`, `Roller`, `ServoPart`, `Flywheel`) registered in [`Robot.java`](robot/src/robot/Robot.java), or your own subsystem in [`robot/src/robot/subsystems/`](robot/src/robot/subsystems/) |
 | Tune a lift, arm or flywheel | The **Tune mechanisms** OpMode: [Tuning](sdk/README.md#tuning). No robot? `./gradlew :examples:tune` |
 | Build something the sdk doesn't have | [Adding your own](sdk/README.md#adding-your-own): wrap parts, write it raw, then promote it |
@@ -144,7 +168,7 @@ Each folder's README explains what's inside and documents its classes.
 1. Click **Use this template** on GitHub to create your team's repository, then [set up your computer](#set-up-your-computer).
 2. Set your drive motor names and odometry in [`Constants.java`](pedro/src/pedro/Constants.java), deploy, and run the **Pedro Pathing tuning** OpMode.
 3. Add each mechanism to [`Robot.java`](robot/src/robot/Robot.java): usually one line with an [sdk part](sdk/README.md#parts), e.g. `lift = register(new Lift(hw.motor("lift")).limits(0, 3000));`.
-4. Copy `BoilerplateAuto.java` / `BoilerplateTeleOp.java` from [`examples/ftc/`](examples/ftc/) into `robot/src/robot/opmode/` and build your behavior trees. See the [robot guide](robot/README.md).
+4. Drive with [Generic TeleOp](#drive-with-generic-teleop) and add your buttons to it. For an Auto, or another TeleOp, copy `BoilerplateAuto.java` / `BoilerplateTeleOp.java` from [`examples/ftc/`](examples/ftc/) into `robot/src/robot/opmode/` and build your behavior trees. See the [robot guide](robot/README.md).
 5. Rewrite your repository's README for your robot: keep [Set up your computer](#set-up-your-computer) first, then [Open the home page](#open-the-home-page) and [Send code to the robot](#send-code-to-the-robot), and add its game, buttons and configuration names. General docs stay here in the framework.
 
 **No robot yet?** Right after cloning, run the hive game simulator: play a match of this season's game (watch the Auto, then drive the TeleOp with the keyboard) and watch the behavior tree react live. In a terminal, run `./gradlew :examples:hive` and open http://localhost:8765, or see [how to run it from VS Code or Android Studio](docs/setup.md#try-it-without-a-robot-the-hive-game).

@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 400" width="960" height="400" font-family="Helvetica, Arial, sans-serif" role="img" aria-label="Gamepad 1: left stick drives, right stick turns, hold the right bumper for slow">
+<rect width="960" height="400" rx="14" fill="#f4f7fb"/>
+<text x="480" y="36" font-size="19" font-weight="700" fill="#1b2733" text-anchor="middle">Gamepad 1 drives (press START + A to connect it)</text>
+<rect x="318" y="94" width="92" height="36" rx="13" fill="#d5dee9"/><rect x="550" y="94" width="92" height="36" rx="13" fill="#f2b705"/>
+<path d="M350 116H610C664 116 690 162 704 232C717 300 712 352 676 356C640 360 622 300 590 290H370C338 300 320 360 284 356C248 352 243 300 256 232C270 162 296 116 350 116Z" fill="#33414f"/>
+<text x="596" y="110" font-size="13" font-weight="700" fill="#1b2733" text-anchor="middle">RB</text>
+<path d="M405 222h18v18h18v18h-18v18h-18v-18h-18v-18h18z" fill="#5b6b7b"/>
+<circle cx="622" cy="160" r="12" fill="#5b6b7b"/>
+<text x="622" y="164.5" font-size="12" font-weight="700" fill="#fff" text-anchor="middle">Y</text>
+<circle cx="597" cy="185" r="12" fill="#5b6b7b"/>
+<text x="597" y="189.5" font-size="12" font-weight="700" fill="#fff" text-anchor="middle">X</text>
+<circle cx="647" cy="185" r="12" fill="#5b6b7b"/>
+<text x="647" y="189.5" font-size="12" font-weight="700" fill="#fff" text-anchor="middle">B</text>
+<circle cx="622" cy="210" r="12" fill="#5b6b7b"/>
+<text x="622" y="214.5" font-size="12" font-weight="700" fill="#fff" text-anchor="middle">A</text>
+<rect x="432" y="166" width="26" height="12" rx="6" fill="#5b6b7b"/>
+<rect x="502" y="166" width="26" height="12" rx="6" fill="#5b6b7b"/>
+<circle cx="340" cy="185" r="33" fill="#1f2933"/><circle cx="340" cy="185" r="22" fill="#1f6feb"/>
+<circle cx="545" cy="248" r="33" fill="#1f2933"/><circle cx="545" cy="248" r="22" fill="#1a7f4b"/>
+<path d="M340 172v26M327 185h26M336 176l4-4l4 4M336 194l4 4l4-4M331 181l-4 4l4 4M349 181l4 4l-4 4" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M532 248h26M536 244l-4 4l4 4M554 244l4 4l-4 4" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M307 185H226" fill="none" stroke="#1f6feb" stroke-width="2.5"/>
+<path d="M642 112H734" fill="none" stroke="#b88900" stroke-width="2.5"/>
+<path d="M578 248H734" fill="none" stroke="#1a7f4b" stroke-width="2.5"/>
+<text x="216" y="172" font-size="18" font-weight="700" fill="#1f6feb" text-anchor="end">Left stick: drive</text>
+<text x="216" y="195" font-size="15" font-weight="400" fill="#1b2733" text-anchor="end">Up goes the way</text>
+<text x="216" y="215" font-size="15" font-weight="400" fill="#1b2733" text-anchor="end">the robot faces</text>
+<text x="744" y="108" font-size="18" font-weight="700" fill="#8a6600" text-anchor="start">Right bumper: slow</text>
+<text x="744" y="131" font-size="15" font-weight="400" fill="#1b2733" text-anchor="start">Hold it to line up</text>
+<text x="744" y="244" font-size="18" font-weight="700" fill="#1a7f4b" text-anchor="start">Right stick: turn</text>
+<text x="744" y="267" font-size="15" font-weight="400" fill="#1b2733" text-anchor="start">Push left or right</text>
+<text x="480" y="385" font-size="14" font-weight="400" fill="#526273" text-anchor="middle">Gamepad 2 does nothing yet. Add your own buttons in GenericTeleOp.java</text>
+</svg>

@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 210" width="960" height="210" font-family="Helvetica, Arial, sans-serif" role="img" aria-label="Five steps: set up your computer, open the home page, try your code on the pretend robot, send code to the robot, drive">
+<rect width="960" height="210" rx="14" fill="#f4f7fb"/>
+<rect x="20" y="22" width="164" height="166" rx="12" fill="#fff" stroke="#c5d3e3" stroke-width="1.5"/><circle cx="102" cy="56" r="19" fill="#1f6feb"/>
+<text x="102" y="62" font-size="18" font-weight="700" fill="#fff" text-anchor="middle">1</text>
+<text x="102" y="106" font-size="18" font-weight="700" fill="#1b2733" text-anchor="middle">Set up</text>
+<text x="102" y="129" font-size="16" font-weight="400" fill="#1b2733" text-anchor="middle">your computer</text>
+<text x="102" y="165" font-size="13" font-weight="400" fill="#526273" text-anchor="middle">Once</text>
+<path d="M189 105h12m-5 -5l5 5l-5 5" fill="none" stroke="#1f6feb" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="208" y="22" width="164" height="166" rx="12" fill="#fff" stroke="#c5d3e3" stroke-width="1.5"/><circle cx="290" cy="56" r="19" fill="#1f6feb"/>
+<text x="290" y="62" font-size="18" font-weight="700" fill="#fff" text-anchor="middle">2</text>
+<text x="290" y="106" font-size="18" font-weight="700" fill="#1b2733" text-anchor="middle">Open the</text>
+<text x="290" y="129" font-size="16" font-weight="400" fill="#1b2733" text-anchor="middle">home page</text>
+<text x="290" y="165" font-size="13" font-weight="400" fill="#526273" text-anchor="middle">localhost:8800</text>
+<path d="M377 105h12m-5 -5l5 5l-5 5" fill="none" stroke="#1f6feb" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="396" y="22" width="164" height="166" rx="12" fill="#fff" stroke="#c5d3e3" stroke-width="1.5"/><circle cx="478" cy="56" r="19" fill="#1f6feb"/>
+<text x="478" y="62" font-size="18" font-weight="700" fill="#fff" text-anchor="middle">3</text>
+<text x="478" y="106" font-size="18" font-weight="700" fill="#1b2733" text-anchor="middle">Try my code</text>
+<text x="478" y="129" font-size="16" font-weight="400" fill="#1b2733" text-anchor="middle">pretend robot</text>
+<text x="478" y="165" font-size="13" font-weight="400" fill="#526273" text-anchor="middle">No robot needed</text>
+<path d="M565 105h12m-5 -5l5 5l-5 5" fill="none" stroke="#1f6feb" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="584" y="22" width="164" height="166" rx="12" fill="#fff" stroke="#c5d3e3" stroke-width="1.5"/><circle cx="666" cy="56" r="19" fill="#1f6feb"/>
+<text x="666" y="62" font-size="18" font-weight="700" fill="#fff" text-anchor="middle">4</text>
+<text x="666" y="106" font-size="18" font-weight="700" fill="#1b2733" text-anchor="middle">Send code</text>
+<text x="666" y="129" font-size="16" font-weight="400" fill="#1b2733" text-anchor="middle">to the robot</text>
+<text x="666" y="165" font-size="13" font-weight="400" fill="#526273" text-anchor="middle">USB cable</text>
+<path d="M753 105h12m-5 -5l5 5l-5 5" fill="none" stroke="#1f6feb" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="772" y="22" width="164" height="166" rx="12" fill="#fff" stroke="#c5d3e3" stroke-width="1.5"/><circle cx="854" cy="56" r="19" fill="#1f6feb"/>
+<text x="854" y="62" font-size="18" font-weight="700" fill="#fff" text-anchor="middle">5</text>
+<text x="854" y="106" font-size="18" font-weight="700" fill="#1b2733" text-anchor="middle">Drive!</text>
+<text x="854" y="129" font-size="16" font-weight="400" fill="#1b2733" text-anchor="middle">real robot</text>
+<text x="854" y="165" font-size="13" font-weight="400" fill="#526273" text-anchor="middle">Driver Station</text>
+</svg>
