@@ -1,4 +1,4 @@
-# Greenland Robotics FTC Framework
+# FTC Framework
 
 A template for FIRST Tech Challenge robots. Build Autos and TeleOps as **behavior trees**: small building blocks ("drive this path", "collect a sample", "try this, otherwise that") combined into routines, instead of long `while` loops. Each mechanism is a **subsystem** that owns its hardware, and the **sdk** has ready-made ones for what most games need (lifts, arms, intakes, claws, flywheels, an Auto menu, a camera). [Pedro Pathing](https://pedropathing.com) handles driving and path following.
 
@@ -24,6 +24,7 @@ A template for FIRST Tech Challenge robots. Build Autos and TeleOps as **behavio
 **When you need it**
 
 - [Make this year's robot](#make-this-years-robot): a mentor does this once for each new robot
+- [Use this at your school](#use-this-at-your-school)
 - [Where do I...](#where-do-i) find, add or change something
 - [Share a change with every robot](#share-a-change-with-every-robot)
 
@@ -116,8 +117,8 @@ No cable? Join the robot's Wi-Fi and press **Connect over Wi-Fi** on the page. M
 
 This framework is the starting point for every robot, every year. **It isn't the place for a robot's code.** Do this once for each new robot:
 
-1. On [the framework's GitHub page](https://github.com/Greenland-Robotics/ftc-framework), press **Use this template → Create a new repository**.
-2. Name it after the robot and the year the season ends.
+1. On the framework's GitHub page, press **Use this template → Create a new repository**.
+2. Pick your team's account or organization as the **Owner**, name it after the robot and the year the season ends, and choose **Private** so other teams can't see your robot's code.
 3. [Set up your computer](docs/setup.md) with **that new repository's** address, and make all your changes there.
 4. Set the drive motor names and odometry in [`Constants.java`](pedro/src/pedro/Constants.java), send the code, then [check and tune the driving](pedro/README.md#tuning-a-new-robot).
 5. Add each mechanism to [`Robot.java`](robot/src/robot/Robot.java): usually one line with an [sdk part](sdk/README.md#parts), like `lift = register(new Lift(hw.motor("lift")).limits(0, 3000));`.
@@ -130,17 +131,27 @@ This framework is the starting point for every robot, every year. **It isn't the
 | This year's game | The robot's repository |
 | New hardware support, sdk parts, pictures and simulators, tools, fixes that help **every** year | The robot's repository first. Once it works, [share it with every robot](#share-a-change-with-every-robot) |
 
+## Use this at your school
+
+Any school or team can use this framework. Your robot's code stays yours, and private.
+
+1. Make a free [GitHub organization](https://github.com/organizations/plan) for your team, and add your students to it. You don't need to join the framework's organization.
+2. [Make this year's robot](#make-this-years-robot) in it. **Use the template; don't fork.** A fork of a public repository is always public, so everyone could see your robot's code.
+3. **Next year**, start again from the framework to get everything new. During a season, [copy over](#share-a-change-with-every-robot) just the changes you want.
+
+Made something every team could use? Fork the framework just for that change, and open a pull request. Keep school names, robot names and season code out of it.
+
 ## Share a change with every robot
 
 Some changes help every robot, every year: support for a new sensor, a new sdk part, a better simulator, a fix. Copy those from the robot's repository into this framework with `git cherry-pick`, so next year's robot starts with them.
 
 **First, in the robot's repository:** put the shared change in **its own commit**, with none of that robot's numbers or buttons in it. Try it on the robot and merge it. Then open the repository's **Commits** page on GitHub and copy the commit's ID.
 
-**Then, in a terminal on your computer.** Use your robot's address from the green **Code** button on its GitHub page.
+**Then, in a terminal on your computer.** Get each address from the green **Code** button on that repository's GitHub page. Can't push to the framework, because another school runs it? Press **Fork** on its page first, and use your fork's address.
 
 1. Get the framework and tell it where this year's robot is. You only do this once for each robot.
    ```bash
-   git clone https://github.com/Greenland-Robotics/ftc-framework.git ~/src/ftc-framework
+   git clone <the framework's address> ~/src/ftc-framework
    ```
    ```bash
    cd ~/src/ftc-framework && git remote add robot <your robot's address>
@@ -201,7 +212,7 @@ ftc-framework/
 | [`docs/`](docs/setup.md) | Setup guide and licenses | Never |
 | `FtcRobotController/` | The FTC Robot Controller app shell | Never |
 | `open-workspace`, [`scripts/`](scripts/bootstrap.sh), [`.devcontainer/`](.devcontainer/) | The dev container and the scripts that set it up. See [how it works](docs/setup.md#how-the-dev-container-works) | Rarely |
-| [`.claude/skills/`](.claude/skills/greenland-ftc/SKILL.md) | The `greenland-ftc` skill: how the team changes, tests and ships code, for [Claude Code](#using-claude-code) | When the process changes |
+| [`.claude/skills/`](.claude/skills/ftc-framework/SKILL.md) | The `ftc-framework` skill: how the team changes, tests and ships code, for [Claude Code](#using-claude-code) | When the process changes |
 
 Each folder's README explains what's inside and documents its classes.
 
@@ -212,6 +223,7 @@ Each folder's README explains what's inside and documents its classes.
 | Set up a new computer | The [setup guide](docs/setup.md) |
 | Send code to the robot | [Send code to the robot](#send-code-to-the-robot) |
 | Read this year's game rules | The [FTC Competition Manual](https://ftc-resources.firstinspires.org/ftc/game/manual). Older games: [past seasons](https://ftc-resources.firstinspires.org/ftc/archive) |
+| Use the framework at another school | [Use this at your school](#use-this-at-your-school) |
 | Share a change with every robot | [Cherry-pick it into the framework](#share-a-change-with-every-robot) |
 | Find a button for anything | The [home page](#open-the-home-page) |
 | Try my code without the robot | The [digital twin](twin/README.md) |
@@ -251,13 +263,13 @@ robot ──► pedro ──► sdk ──► framework
 
 ## Using Claude Code
 
-This repo comes with a [Claude Code](https://claude.com/claude-code) skill, [`greenland-ftc`](.claude/skills/greenland-ftc/SKILL.md). It tells Claude how the team's repos fit together, whether a change belongs in this robot only or in the framework for every year, how to test it, and how to open the pull requests. It's also a good read for mentors.
+This repo comes with a [Claude Code](https://claude.com/claude-code) skill, [`ftc-framework`](.claude/skills/ftc-framework/SKILL.md). It tells Claude how the framework and robot repos fit together, whether a change belongs in this robot only or in the framework for every year, how to test it, and how to open the pull requests. It's also a good read for mentors.
 
 To use it, open Claude Code in this repo's folder (in a terminal, `cd` into the repo and run `claude`; or open the folder in the Claude desktop app's Code tab or the VS Code extension). Then either:
 - **Just ask.** Describe the change, for example *"add a second intake servo"* or *"should the new climber go in the template?"*. Claude loads the skill on its own when the task is about this code.
-- **Or load it yourself** by typing `/greenland-ftc` first, then your request.
+- **Or load it yourself** by typing `/ftc-framework` first, then your request.
 
-To check it's there, type `/` and look for `greenland-ftc` in the list. If the skill is out of date, change [`SKILL.md`](.claude/skills/greenland-ftc/SKILL.md) with a pull request, and make the same change in every robot repo.
+To check it's there, type `/` and look for `ftc-framework` in the list. If the skill is out of date, change [`SKILL.md`](.claude/skills/ftc-framework/SKILL.md) with a pull request, and make the same change in every robot repo.
 
 ## Questions?
 - Each module's README documents its classes with purpose, usage and examples.
@@ -266,4 +278,4 @@ To check it's there, type `/` and look for `greenland-ftc` in the list. If the s
 - For the game's rules, see the [FTC Competition Manual](https://ftc-resources.firstinspires.org/ftc/game/manual).
 - For FTC SDK reference, see [FTC documentation](https://ftc-docs.firstinspires.org/).
 - For advanced help, use an AI such as [Claude](https://claude.ai) or [ChatGPT](https://chatgpt.com) with your code attached
-- If nothing else works, ask Josh.
+- If nothing else works, ask a mentor.

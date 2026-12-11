@@ -6,7 +6,7 @@
 # Usage: ./open-workspace [--yes]
 #   --yes  Install missing tools without asking
 #
-# The first run installs tools, creates a small VM and downloads the container image, which
+# The first run installs tools, creates a small VM and builds the container image, which
 # takes a while. To shut the VM down afterwards: scripts/bootstrap.sh stop
 
 set -euo pipefail
@@ -25,7 +25,8 @@ if [[ -n "$context" ]]; then
     export DOCKER_CONTEXT="$context"
 fi
 
-# Get the image here so progress is visible. If it can't be pulled (not published yet, or
+# VS Code builds the image from the Dockerfile. If devcontainer.json names an "image" to download
+# instead, get it here so progress is visible. If it can't be pulled (not published yet, or
 # private) and isn't already present, build it from the Dockerfile instead.
 image="$(sed -n 's/^ *"image": *"\([^"]*\)".*/\1/p' "$repo/.devcontainer/devcontainer.json")"
 if [[ -n "$image" ]]; then

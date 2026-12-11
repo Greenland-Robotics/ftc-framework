@@ -48,7 +48,7 @@ The base classes run the main loop and tick your behaviors for you. Code in beha
 - When writing your opmodes, always include the line `///@author <your-name>` just above the `@TeleOp` or `@Autonomous` annotation. This provides clean documentation about who wrote the opmode, which is useful for collaborative purposes and knowing who to blame when something goes wrong. Jokes aside, it is very important when collaborating on code to sign your work.
   - Example:
     ```java
-    ///@author Josh Kelley
+    ///@author Your Name
     @TeleOp(name = "My TeleOp")
     public class MyTeleOp extends TeleOpBase {...}
     ```

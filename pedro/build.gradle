@@ -6,7 +6,7 @@
 apply plugin: 'com.android.library'
 
 android {
-    namespace = 'gcsrobotics.pedro'
+    namespace = 'ftcframework.pedro'
     compileSdk 34
 
     sourceSets {

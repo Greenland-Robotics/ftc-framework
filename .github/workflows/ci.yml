@@ -69,10 +69,10 @@ jobs:
             $(find sdk/src -name '*.java' -not -path 'sdk/src/sdk/ftc/*')
           java -cp build/examples BehaviorBasics --console
 
-  # The "Send code to the robot" page, run the way Android Studio on Windows does. Only in the
-  # template: the robots get the same files from it, and Windows minutes cost double in private repos.
+  # The "Send code to the robot" page, run the way Android Studio on Windows does. Only in a
+  # template repository: the robots get the same files from it, and Windows minutes cost double in private repos.
   send-code-page-windows:
-    if: github.repository == 'Greenland-Robotics/ftc-framework'
+    if: github.event.repository.is_template
     runs-on: windows-latest
     timeout-minutes: 30
     steps:
