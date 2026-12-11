@@ -1,16 +1,17 @@
 ---
-name: greenland-ftc
-description: How Greenland Robotics changes, tests and ships its FTC code. Use before planning or making any change in the ftc-framework template or a robot repo made from it, and when deciding whether a change belongs in one robot or in the framework for every year.
+name: ftc-framework
+description: How to change, test and ship FTC robot code built on ftc-framework. Use before planning or making any change in the ftc-framework template or a robot repo made from it, and when deciding whether a change belongs in one robot or in the framework for every year.
 ---
 
-# Greenland Robotics FTC
+# FTC robot code on ftc-framework
 
-Students are in 5th and 6th grade. Anything they see (Driver Station names, telemetry, errors, pages, READMEs) is plain language they can act on without a mentor.
+Students may be young and new to code. Anything they see (Driver Station names, telemetry, errors, pages, READMEs) is plain language they can act on without a mentor.
 
 ## Where a change goes
 
-- `ftc-framework` is the template. It is the same every year: **no season, game or robot names** in its code, docs or skills. Say "this year's robot". Past seasons in `examples/ftc/seasons/` are fine.
-- Each robot has its own repo in the `Greenland-Robotics` org, named `<Robot>-<year the season ends>`, made with **Use this template**. Find this year's with `gh repo list Greenland-Robotics`. A robot's facts (hardware names, buttons, game) are in its own README and code.
+- `ftc-framework` is the template. It is the same every year: **no school, season, game or robot names** in its code, docs or skills. Say "this year's robot". Past seasons in `examples/ftc/seasons/` are fine.
+- Each robot has its own repo, usually private, named `<Robot>-<year the season ends>` and made with **Use this template**. It belongs to the team's own GitHub account or organization: `git remote get-url origin` gives the owner, and `gh repo list <owner>` finds the team's other robots.
+- The framework may belong to **another school**. `gh repo view --json templateRepository` in a robot's repo says which framework it came from. A robot's facts (hardware names, buttons, game) are in its own README and code.
 
 | Change | Where |
 |---|---|
@@ -24,7 +25,7 @@ Working in a robot's repo, ask of every change: would next year's robot want thi
 They share no git history, so GitHub can't sync them and `git merge` conflicts on everything. Copy commits instead:
 
 1. In the robot's repo, put the generic part in **its own commit**, with no robot or season names in it.
-2. **Open a PR against `ftc-framework` too**, in the same piece of work: in a fresh clone, branch from `main`, fetch the robot's branch and `git cherry-pick -x <commit>`. Commands: the framework's README, "Share a change with every robot".
+2. **Open a PR against the framework too**, in the same piece of work. If it is public or another school's, ask the user first: it shares their code. No write access? `gh repo fork` it and open the PR from the fork. In a fresh clone, branch from `main`, fetch the robot's branch and `git cherry-pick -x <commit>`. Commands: the framework's README, "Share a change with every robot".
 3. Do the same for this season's other robots. Link the PRs to each other.
 4. READMEs usually conflict: keep the target's and redo the edit in its words. Never overwrite a robot's `Constants.java`, `Robot.java`, `twin/robot.xml`, `twin/robot.properties` or `twin/game/`.
 

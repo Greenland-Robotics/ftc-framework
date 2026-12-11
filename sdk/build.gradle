@@ -14,7 +14,7 @@
 apply plugin: 'com.android.library'
 
 android {
-    namespace = 'gcsrobotics.sdk'
+    namespace = 'ftcframework.sdk'
     compileSdk 34
 
     sourceSets {

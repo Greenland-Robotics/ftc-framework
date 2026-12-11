@@ -62,7 +62,7 @@ For a simulated robot, the visualizer can also draw a picture next to the tree a
 | Method | Does |
 |--------|------|
 | `.afterEachTick(() -> ...)` | Runs after every tick: move your pretend world one loop |
-| `.scene(() -> json)` | Draws shapes (rectangles, circles, lines, text) next to the tree, many times a second. See [`FieldDrawing.java`](https://github.com/Greenland-Robotics/ftc-framework/blob/5a05218/examples/general/hive/FieldDrawing.java) |
+| `.scene(() -> json)` | Draws shapes (rectangles, circles, lines, text) next to the tree, many times a second. See [`FieldDrawing.java`](../../../blob/5a05218/examples/general/hive/FieldDrawing.java) |
 | `.key("Drive forward", "ArrowUp")` | Passes that key to the program instead of using it as a page shortcut, and lists it under **Controls**. Read it with `isHeld("ArrowUp")` |
 | `.setting("Match", value -> ..., "A", "B")` | A drop-down in the page; changing it calls your code and restarts |
 
@@ -93,7 +93,7 @@ By hand, or to change it later: [A new season](../twin/README.md#a-new-season).
 
 A small game of its own, with pretend robots, next to a live picture of the tree. It's good for trying out a strategy before the robot exists. It's more work: you write the field, the robots and the rules.
 
-**See a finished one:** [a past season's game](https://github.com/Greenland-Robotics/ftc-framework/tree/5a05218/examples/general/hive). Start with `HiveMatch.java` (it connects everything), then `HiveRoutines.java` (the trees), `Field.java` (the rules) and `FieldDrawing.java` (the picture).
+**See a finished one** (these links work in the framework's repository, not in a robot's): [a past season's game](../../../tree/5a05218/examples/general/hive). Start with `HiveMatch.java` (it connects everything), then `HiveRoutines.java` (the trees), `Field.java` (the rules) and `FieldDrawing.java` (the picture).
 
 Say yours is called `mygame`. These are all the places it goes:
 

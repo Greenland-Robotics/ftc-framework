@@ -3,10 +3,10 @@
   // needed on your computer. Open it with ./open-workspace.
   "name": "FTC Framework",
 
-  // Prebuilt from .devcontainer/Dockerfile by .github/workflows/devcontainer-image.yml.
-  // If you change the Dockerfile in your own repository, point this at your own image, or
-  // replace it with: "build": { "dockerfile": "Dockerfile", "options": ["--platform=linux/amd64"] }
-  "image": "ghcr.io/greenland-robotics/ftc-framework/devcontainer:latest",
+  // Built on your computer the first time. To download it instead, replace this line with the image
+  // .github/workflows/devcontainer-image.yml publishes for your repository (see docs/setup.md):
+  // "image": "ghcr.io/<owner>/<repo>/devcontainer:latest",
+  "build": { "dockerfile": "Dockerfile", "options": ["--platform=linux/amd64"] },
   "runArgs": ["--platform=linux/amd64"],
 
   "remoteUser": "vscode",

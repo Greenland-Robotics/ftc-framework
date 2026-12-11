@@ -14,7 +14,7 @@ import sdk.teleop.DriveControls;
  * <p>Driver (gamepad 1): left stick drives, right stick turns, hold the right bumper for slow. Up on
  * the stick goes the way the robot faces. Operator (gamepad 2): nothing yet.
  */
-///@author Greenland Robotics
+///@author Spencer Goossens
 @TeleOp(name = "Generic TeleOp")
 public class GenericTeleOp extends TeleOpBase {
     /** How gentle small stick movements are: 1 is touchy, 2 is gentle, 3 is very gentle. */

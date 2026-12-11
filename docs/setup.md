@@ -10,7 +10,7 @@ You do this **once** for each computer. After that, everything you need is in th
   - [on Windows](#vs-code-on-windows)
   - [on Linux](#vs-code-on-linux)
 
-**You need your repository's address:** press the green **Code** button on **your robot's** GitHub page and copy it. Use the robot's repository, not the framework's. No robot repository yet? A mentor [makes one first](https://github.com/Greenland-Robotics/ftc-framework#make-this-years-robot).
+**You need your repository's address:** press the green **Code** button on **your robot's** GitHub page and copy it. Use the robot's repository, not the framework's. No robot repository yet? A mentor [makes one first](../README.md#make-this-years-robot).
 
 ## Android Studio (Windows or Mac)
 
@@ -77,11 +77,11 @@ Most people never need the rest of this page.
 
 ## How the dev container works
 
-`./open-workspace` runs [`scripts/bootstrap.sh`](../scripts/bootstrap.sh). On a Mac it installs anything missing: Homebrew, Rosetta on Apple Silicon, [Colima](https://github.com/abiosoft/colima) (a small VM that runs the container), the Docker CLI, VS Code and its Dev Containers extension. It then starts the VM, downloads the container image, and opens VS Code inside the container. The first container start also downloads the FTC libraries (watch the terminal it opens).
+`./open-workspace` runs [`scripts/bootstrap.sh`](../scripts/bootstrap.sh). On a Mac it installs anything missing: Homebrew, Rosetta on Apple Silicon, [Colima](https://github.com/abiosoft/colima) (a small VM that runs the container), the Docker CLI, VS Code and its Dev Containers extension. It then starts the VM, and opens VS Code inside the container. The first time, VS Code builds the container image and downloads the FTC libraries (watch the terminal it opens).
 
 - When you are done for the day, free the VM's memory with `scripts/bootstrap.sh stop`.
 - Your active Docker context is left alone: only this dev container runs on the `colima-ftc` VM.
-- If the image can't be downloaded, `./open-workspace` builds it from the Dockerfile instead.
+- The first start builds the container image, which takes several minutes and needs internet. To download it instead, see [the dev container image](#the-dev-container-image).
 - Pass `--yes` to install missing tools without prompts.
 
 ## Sending code from the dev container
@@ -142,6 +142,8 @@ The Gradle view in the sidebar lists every Gradle task too.
 > VS Code only checks your code for errors as you type; the **Build** task is what actually compiles it with the FTC toolchain. If they ever disagree, trust **Build**.
 
 ## The dev container image
-The container image is built from [`.devcontainer/Dockerfile`](../.devcontainer/Dockerfile) and published to `ghcr.io/greenland-robotics/ftc-framework/devcontainer` by the [**Dev container image**](../.github/workflows/devcontainer-image.yml) workflow. It rebuilds only when the Dockerfile (or the workflow) changes on `main`, and pull requests that change it are test-built without publishing. Tags: `latest` and `sha-<commit>`.
+VS Code builds the container image on your computer from [`.devcontainer/Dockerfile`](../.devcontainer/Dockerfile), the first time and whenever the Dockerfile changes.
 
-If you change the Dockerfile in your own repository, the workflow publishes to *your* `ghcr.io/<owner>/<repo>/devcontainer`; update the `image` in [`.devcontainer/devcontainer.json`](../.devcontainer/devcontainer.json) to match.
+**To download it instead of building it on every computer:** the [**Dev container image**](../.github/workflows/devcontainer-image.yml) workflow publishes it to your own `ghcr.io/<owner>/<repo>/devcontainer`, tagged `latest` and `sha-<commit>`. It runs when the Dockerfile (or the workflow) changes on `main`, or when you press **Run workflow** on the **Actions** tab.
+1. Make the package public in its **Package settings**, so computers can download it without signing in.
+2. Put its address in [`.devcontainer/devcontainer.json`](../.devcontainer/devcontainer.json), as the comment there shows.

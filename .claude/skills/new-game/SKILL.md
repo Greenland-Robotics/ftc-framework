@@ -5,7 +5,7 @@ description: Set up this season's FTC game in the digital twin (twin/game/game/T
 
 # Set up this year's game in the digital twin
 
-The digital twin runs the team's real code on a simulated field. You write the field: `twin/game/game/ThisYearsGame.java`. Students in 5th and 6th grade use it, so every word it shows is plain language.
+The digital twin runs the team's real code on a simulated field. You write the field: `twin/game/game/ThisYearsGame.java`. Young students use it, so every word it shows is plain language.
 
 ## 1. Learn the game
 
