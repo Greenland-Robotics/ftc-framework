@@ -217,15 +217,17 @@ function showJob(job) {
 /** Which code the robot has, next to this computer's. The same in scripts/home and scripts/deploy-page: keep them alike. */
 function codeNote(code) {
   const here = code && code.here, robot = code && code.robot, short = c => (c || "").slice(0, 7);
-  const sent = robot && robot.installed ? `, sent ${robot.installed.slice(5, 16).replace(" ", " at ")}` : "";
-  if (!robot) return {kind: "", text: "Connect the robot to see which code is on it."};
-  if (robot.state === "no-app") return {kind: "wait", text: "The robot has no robot app yet. Send your code to it."};
-  if (robot.state !== "known") return {kind: "wait", text: "Can't tell which code is on the robot yet. Send your code once, or wait for the robot app to start."};
-  const what = `${short(robot.commit)} on ${robot.branch}${robot.changes ? ", with changes not committed" : ""}${sent}`;
-  if (!here) return {kind: "", text: `On the robot: ${what}.`};
-  if (robot.code === here.code) return {kind: "ok", text: `✓ The robot has your code (${what}).`};
-  const other = robot.branch !== here.branch ? ` It came from the branch ${robot.branch}; you're on ${here.branch}.` : "";
-  return {kind: "wait", text: `⚠ Your code has changes the robot doesn't have yet. Send it to try them.${other} On the robot: ${what}.`};
+  if (!robot) return {kind: "", text: "Connect the robot to see which code is on it.", detail: ""};
+  if (robot.state === "no-app") return {kind: "wait", text: "The robot has no robot app yet. Send your code to it.", detail: ""};
+  if (robot.state !== "known") return {kind: "wait", text: "Can't tell which code is on the robot yet.", detail: "Send your code once, or wait for the robot app to start."};
+  // The Control Hub's own clock: close enough to say when
+  const at = new Date(robot.installed.replace(" ", "T")), time = at.toLocaleTimeString([], {hour: "numeric", minute: "2-digit"});
+  const when = isNaN(at) ? "" : at.toDateString() === new Date().toDateString() ? `, sent today at ${time}` : `, sent ${at.toLocaleDateString([], {month: "short", day: "numeric"})} at ${time}`;
+  const detail = `On the robot: ${short(robot.commit)} on the branch ${robot.branch}${robot.changes ? ", with changes not committed" : ""}${when}.`;
+  if (!here) return {kind: "", text: detail, detail: ""};
+  if (robot.code === here.code) return {kind: "ok", text: "✓ The robot has your code.", detail};
+  const other = robot.branch !== here.branch ? ` You're on the branch ${here.branch}.` : "";
+  return {kind: "wait", text: "⚠ Your code has changes the robot doesn't have yet. Send it to try them.", detail: detail + other};
 }
 
 async function refresh() {
@@ -235,7 +237,7 @@ async function refresh() {
     $("title").textContent = `Send code to ${s.name}`;
     document.title = `Send code to ${s.name}`;
     const note = codeNote(s.code);
-    $("branch").textContent = note.text;
+    $("branch").replaceChildren(note.text, ...(note.detail ? [document.createElement("br"), note.detail] : []));
     $("branch").className = "sub " + note.kind;
     const found = showRobot(s.robot);
     const running = s.job.state === "running";
