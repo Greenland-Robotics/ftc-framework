@@ -324,9 +324,11 @@ public class Home {
         Matcher tasks = Pattern.compile("tasks\\.register\\(\\s*['\"](\\w+)['\"]").matcher(gradle);
         while (tasks.find()) {
             String name = tasks.group(1);
-            // A task that only runs as part of another one needs no button
+            // A task that only runs as part of another one, or of every build, needs no button
+            Matcher variable = Pattern.compile("def\\s+(\\w+)\\s*=\\s*tasks\\.register\\(\\s*['\"]" + name + "['\"]").matcher(gradle);
             boolean found = Pattern.compile(":" + name + "\\b").matcher(clickable).find()
-                    || Pattern.compile("dependsOn\\(?\\s*['\"][\\w:]*\\b" + name + "['\"]").matcher(gradle).find();
+                    || Pattern.compile("dependsOn\\(?\\s*['\"][\\w:]*\\b" + name + "['\"]").matcher(gradle).find()
+                    || variable.find() && Pattern.compile("addGeneratedSourceDirectory\\(\\s*" + variable.group(1) + "\\b").matcher(gradle).find();
             System.out.println((found ? "ok: " : "FAILED: add it to TOOLS in scripts/home/Home.java: ") + name);
             good &= found;
         }

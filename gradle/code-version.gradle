@@ -1,0 +1,150 @@
+/**
+ * code-version.gradle
+ *
+ * Writes down which code goes into the robot app, so the home page can tell whether the robot has
+ * the code on this computer. Every build of the app gets a small generated class,
+ * robot.control.CodeVersion, with:
+ *
+ *   COMMIT   the git commit the code was built from
+ *   BRANCH   the git branch
+ *   CODE     a fingerprint of every file, committed or not: a git tree id, so the same files give
+ *            the same fingerprint on any computer
+ *   CHANGES  whether some of those files weren't committed yet
+ *
+ * When the robot app starts, CodeVersion writes them to /sdcard/FIRST/robot-code.txt on the
+ * Control Hub, whichever way the app got there (the send-code page, Android Studio's ▶, a script).
+ * The send-code page reads that file back and compares it with this computer's code.
+ *
+ * It runs as part of every build, so it needs no button. Without git it writes "unknown".
+ * The digital twin never sees this class: it compiles robot/src only.
+ */
+
+abstract class CodeVersionTask extends DefaultTask {
+    @OutputDirectory
+    abstract DirectoryProperty getOutputDir()
+
+    @Internal
+    abstract DirectoryProperty getRepository()
+
+    CodeVersionTask() {
+        // Git can change without any file Gradle watches changing
+        outputs.upToDateWhen { false }
+    }
+
+    /** Runs git in the repository and returns what it printed, or null if it failed. */
+    String git(Map<String, String> env, String... args) {
+        def builder = new ProcessBuilder(['git'] + args.toList()).directory(repository.get().asFile)
+        builder.environment().putAll(env)
+        try {
+            def process = builder.start()
+            process.outputStream.close()
+            def errors = Thread.start { process.errorStream.text }
+            def text = process.inputStream.text
+            errors.join()
+            return process.waitFor() == 0 ? text.trim() : null
+        } catch (IOException ignored) {
+            return null
+        }
+    }
+
+    @TaskAction
+    void write() {
+        def commit = git([:], 'rev-parse', 'HEAD') ?: 'unknown'
+        def branch = git([:], 'rev-parse', '--abbrev-ref', 'HEAD') ?: 'unknown'
+        def head = commit == 'unknown' ? null : git([:], 'rev-parse', 'HEAD^{tree}')
+        def code = head == null ? 'unknown' : fingerprint()
+        def changes = code != 'unknown' && code != head
+
+        def esc = { String s -> s.replace('\\', '\\\\').replace('"', '\\"') }
+        def source = """\
+            |// Made by gradle/code-version.gradle on every build. Don't edit it: changes would be lost.
+            |package robot.control;
+            |
+            |import android.content.Context;
+            |
+            |import com.qualcomm.robotcore.util.RobotLog;
+            |
+            |import org.firstinspires.ftc.ftccommon.external.OnCreate;
+            |import org.firstinspires.ftc.robotcore.internal.system.AppUtil;
+            |
+            |import java.io.File;
+            |import java.io.FileOutputStream;
+            |import java.nio.charset.StandardCharsets;
+            |import java.text.SimpleDateFormat;
+            |import java.util.Date;
+            |import java.util.Locale;
+            |
+            |/** Which code is in this app. When the app starts, it's written to the Control Hub for the home page. */
+            |public final class CodeVersion {
+            |    public static final String COMMIT = "${esc(commit)}";
+            |    public static final String BRANCH = "${esc(branch)}";
+            |    public static final String CODE = "${esc(code)}";
+            |    public static final boolean CHANGES = ${changes};
+            |
+            |    private CodeVersion() {}
+            |
+            |    /** For people, like "abc1234 on main, with changes not committed". */
+            |    public static String describe() {
+            |        return COMMIT.substring(0, Math.min(7, COMMIT.length())) + " on " + BRANCH + (CHANGES ? ", with changes not committed" : "");
+            |    }
+            |
+            |    @OnCreate
+            |    public static void record(Context context) {
+            |        try {
+            |            long updated = context.getPackageManager().getPackageInfo(context.getPackageName(), 0).lastUpdateTime;
+            |            // The format `dumpsys package` uses, so the page can tell this file belongs to the app installed now
+            |            String installed = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).format(new Date(updated));
+            |            String text = "commit=" + COMMIT + "\\nbranch=" + BRANCH + "\\ncode=" + CODE + "\\nchanges=" + CHANGES
+            |                    + "\\ninstalled=" + installed + "\\n";
+            |            try (FileOutputStream out = new FileOutputStream(new File(AppUtil.FIRST_FOLDER, "robot-code.txt"))) {
+            |                out.write(text.getBytes(StandardCharsets.UTF_8));
+            |            }
+            |            RobotLog.ii("CodeVersion", "Robot code: " + describe());
+            |        } catch (Exception e) {
+            |            RobotLog.ww("CodeVersion", "Couldn't write robot-code.txt: " + e);
+            |        }
+            |    }
+            |}
+            |""".stripMargin()
+
+        def file = outputDir.file('robot/control/CodeVersion.java').get().asFile
+        // Only when it changed, so a build without changes stays quick
+        if (!file.exists() || file.text != source) {
+            file.parentFile.mkdirs()
+            file.text = source
+        }
+    }
+
+    /**
+     * Every file git would save (ignored ones left out) as one git tree id. A copy of the index
+     * keeps the real one untouched. codeFingerprint() in scripts/deploy-page/DeployPage.java does
+     * the same: keep them alike.
+     */
+    String fingerprint() {
+        def index = git([:], 'rev-parse', '--git-path', 'index')
+        if (index == null) return 'unknown'
+        def realIndex = new File(index).absolute ? new File(index) : new File(repository.get().asFile, index)
+        def copy = File.createTempFile('code-version', '.index')
+        try {
+            if (realIndex.exists()) copy.bytes = realIndex.bytes
+            else copy.delete()      // git starts an index of its own, but won't read an empty file
+            def env = [GIT_INDEX_FILE: copy.absolutePath]
+            return git(env, 'add', '--all') != null ? (git(env, 'write-tree') ?: 'unknown') : 'unknown'
+        } finally {
+            copy.delete()
+        }
+    }
+}
+
+def codeVersion = tasks.register('codeVersion', CodeVersionTask) {
+    group = 'build'
+    description = 'Writes down which code goes into the robot app (runs with every build).'
+    repository.set(rootProject.layout.projectDirectory)
+    outputDir.set(layout.buildDirectory.dir('generated/codeVersion'))
+}
+
+androidComponents {
+    onVariants(selector().all()) { variant ->
+        variant.sources.java.addGeneratedSourceDirectory(codeVersion, { it.outputDir })
+    }
+}

@@ -20,6 +20,7 @@ A template for FIRST Tech Challenge robots. Build Autos and TeleOps as **behavio
 3. [Try your code without the robot](#try-your-code-without-the-robot), and [plan an Auto's path](#plan-an-autos-path)
 4. [Send code to the robot](#send-code-to-the-robot)
 5. [Drive with Generic TeleOp](#drive-with-generic-teleop)
+6. [Save your work](#save-your-work): your own branch all day, merged into `main` at the end
 
 **When you need it**
 
@@ -50,7 +51,7 @@ The home page has a button for everything: try your code on a pretend robot, sen
 
 ### What the buttons do
 
-The robot's name is at the top: check that it's yours.
+The robot's name is at the top: check that it's yours. Under it, a box says which code is on the robot: **✓ The robot has your code**, or **⚠ Your code has changes the robot doesn't have yet**. It needs the robot plugged in or on Wi-Fi.
 
 | Press | What it does |
 |---|---|
@@ -89,14 +90,43 @@ The same Auto runs on the real robot. [All the steps, for the pretend robot and 
 3. Press **Send my code to the robot**.
 4. On the Driver Station, pick your OpMode, press **INIT**, then **▶**.
 
+The page and the home page then say **✓ The robot has your code**. Change a file and they say **⚠ Your code has changes the robot doesn't have yet**, with the commit and branch that are on the robot. That works whichever way the code was sent, Android Studio's ▶ included.
+
 | If you see... | Do this |
 |---|---|
+| **Can't tell which code is on the robot** | The robot has code from before this check existed, or its app hasn't started yet. Send your code once. |
 | **Can't find** the robot | Follow the steps on the page. Often it's a charge-only cable: try another. |
 | **Your code has a mistake in it** | Fix the file and line it shows, then send again. |
 | No page | [Open the home page](#open-the-home-page) again. |
 | The wrong robot's name at the top | That page belongs to another project. Close it, and open the page from this one. |
 
 No cable? Join the robot's Wi-Fi and press **Connect over Wi-Fi** on the page. More help: [sending code from the dev container](docs/setup.md#sending-code-from-the-dev-container).
+
+## Save your work
+
+Everyone works on a **branch**: your own copy of the code, so `main` always has code that works on the robot. You work right in the project's folder, so every change shows up at once: in VS Code, the **Source Control** view (the branch icon on the left) lists each changed file, and clicking one shows the old and new lines side by side. Android Studio has the same in its **Commit** window.
+
+**Start of the day.** Get the newest `main` and start a branch named after you and what you're doing:
+```bash
+git switch main && git pull
+```
+```bash
+git switch -c sam-intake && git push -u origin HEAD
+```
+Then open a pull request for it on GitHub (it offers a button for the branch you just pushed), and mark it **Draft** until you're done.
+
+**While you work.** Save a step that works with a commit, and push it, so GitHub has the same as your computer:
+```bash
+git commit -am "Intake runs backwards on B" && git push
+```
+
+**End of the day.** If the code works on the robot (or the [pretend one](#try-your-code-without-the-robot)), press **Ready for review** on the pull request, wait for the green check, then press **Merge**. Then:
+```bash
+git switch main && git pull
+```
+Not done yet? Push anyway, and merge tomorrow. Try not to leave a branch unmerged for more than a day or two: the longer it waits, the harder it is to merge.
+
+**Using Claude Code?** Ask it to *"start a branch for the new intake"*, *"commit and push"*, or *"merge my pull request"*. It works in this folder too, on your branch, so you see its changes in Source Control as it makes them. In the Claude desktop app, turn off **worktree** when you start a session: a worktree is a hidden copy of the project, and its changes don't show in your editor.
 
 ## Drive with Generic TeleOp
 

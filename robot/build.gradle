@@ -13,6 +13,7 @@ apply from: '../gradle/vscode.gradle'
 apply from: '../gradle/deploy-page.gradle'
 apply from: '../gradle/twin.gradle'
 apply from: '../gradle/home.gradle'
+apply from: '../gradle/code-version.gradle'
 
 android {
     namespace = 'ftcframework.robot'

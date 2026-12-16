@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Send code to the robot</title>
 <style>
+  .sub.ok { color: var(--ok); } .sub.wait { color: var(--wait); font-weight: 600; }
   :root {
     --bg: #f4f6f8; --card: #ffffff; --text: #1d2430; --muted: #5d6878; --line: #dfe4ea;
     --go: #1f8a4c; --go-hover: #19733f; --go-text: #ffffff;
@@ -213,13 +214,31 @@ function showJob(job) {
   if (atBottom) log.scrollTop = log.scrollHeight;
 }
 
+/** Which code the robot has, next to this computer's. The same in scripts/home and scripts/deploy-page: keep them alike. */
+function codeNote(code) {
+  const here = code && code.here, robot = code && code.robot, short = c => (c || "").slice(0, 7);
+  if (!robot) return {kind: "", text: "Connect the robot to see which code is on it.", detail: ""};
+  if (robot.state === "no-app") return {kind: "wait", text: "The robot has no robot app yet. Send your code to it.", detail: ""};
+  if (robot.state !== "known") return {kind: "wait", text: "Can't tell which code is on the robot yet.", detail: "Send your code once, or wait for the robot app to start."};
+  // The Control Hub's own clock: close enough to say when
+  const at = new Date(robot.installed.replace(" ", "T")), time = at.toLocaleTimeString([], {hour: "numeric", minute: "2-digit"});
+  const when = isNaN(at) ? "" : at.toDateString() === new Date().toDateString() ? `, sent today at ${time}` : `, sent ${at.toLocaleDateString([], {month: "short", day: "numeric"})} at ${time}`;
+  const detail = `On the robot: ${short(robot.commit)} on the branch ${robot.branch}${robot.changes ? ", with changes not committed" : ""}${when}.`;
+  if (!here) return {kind: "", text: detail, detail: ""};
+  if (robot.code === here.code) return {kind: "ok", text: "✓ The robot has your code.", detail};
+  const other = robot.branch !== here.branch ? ` You're on the branch ${here.branch}.` : "";
+  return {kind: "wait", text: "⚠ Your code has changes the robot doesn't have yet. Send it to try them.", detail: detail + other};
+}
+
 async function refresh() {
   try {
     const s = await (await fetch("/api/status")).json();
     name = s.name;
     $("title").textContent = `Send code to ${s.name}`;
     document.title = `Send code to ${s.name}`;
-    $("branch").textContent = s.branch ? `Code from: ${s.branch}` : "";
+    const note = codeNote(s.code);
+    $("branch").replaceChildren(note.text, ...(note.detail ? [document.createElement("br"), note.detail] : []));
+    $("branch").className = "sub " + note.kind;
     const found = showRobot(s.robot);
     const running = s.job.state === "running";
     $("send").disabled = !found || running;

@@ -151,9 +151,12 @@ public class DeployPage {
                 if (origin != null && fromThisPage(ex)) ex.getResponseHeaders().set("Access-Control-Allow-Origin", origin);
                 send(ex, 200, ROOT.toString().getBytes(StandardCharsets.UTF_8), "text/plain; charset=utf-8");
             } else if (method.equals("GET") && path.equals("/api/status")) {
+                // The home page shows what's on the robot too
+                String origin = ex.getRequestHeaders().getFirst("Origin");
+                if (origin != null && fromThisPage(ex)) ex.getResponseHeaders().set("Access-Control-Allow-Origin", origin);
                 Robot robot = findRobot();
                 sendJson(ex, 200, "{\"name\":" + str(robotName()) + ",\"branch\":" + str(gitBranch())
-                        + ",\"robot\":" + robot.json() + ",\"job\":" + JOB.json() + "}");
+                        + ",\"robot\":" + robot.json() + ",\"code\":" + Code.json(robot) + ",\"job\":" + JOB.json() + "}");
             } else if (method.equals("POST") && !fromThisPage(ex)) {
                 sendJson(ex, 403, "{\"error\":\"Not allowed\"}");
             } else if (method.equals("POST") && path.equals("/api/deploy")) {
@@ -296,6 +299,129 @@ public class DeployPage {
         return r.code == 0 ? r.output.trim() : "";
     }
 
+    // ---- Which code is where ----
+
+    /**
+     * This computer's code and the robot's, so a student can see whether the robot has the newest
+     * code. gradle/code-version.gradle builds them into the app; when the app starts it writes them to
+     * {@link #ON_ROBOT} on the Control Hub. Both are cached for a few seconds: the page asks often.
+     */
+    static final class Code {
+        static final String ON_ROBOT = "/sdcard/FIRST/robot-code.txt";
+        static final long KEEP_MS = 4000;
+
+        static String here = "null";
+        static long hereAt;
+        static String robot = "null";
+        static String robotSerial;
+        static long robotAt;
+
+        static synchronized void forget() {
+            hereAt = 0;
+            robotAt = 0;
+        }
+
+        static synchronized String json(Robot r) {
+            long now = System.currentTimeMillis();
+            if (now - hereAt > KEEP_MS) {
+                here = here();
+                hereAt = now;
+            }
+            if (r.adb == null) {
+                robot = "null";
+                robotSerial = null;
+            } else if (now - robotAt > KEEP_MS || !r.serial.equals(robotSerial)) {
+                robot = onRobot(r);
+                robotSerial = r.serial;
+                robotAt = now;
+            }
+            return "{\"here\":" + here + ",\"robot\":" + robot + "}";
+        }
+
+        static String here() {
+            Result commit = run(List.of("git", "rev-parse", "HEAD"), 5);
+            Result tree = run(List.of("git", "rev-parse", "HEAD^{tree}"), 5);
+            if (commit.code != 0 || tree.code != 0) return "null";
+            String code = codeFingerprint();
+            return "{\"commit\":" + str(commit.output.trim()) + ",\"branch\":" + str(gitBranch()) + ",\"code\":" + str(code)
+                    + ",\"changes\":" + (code != null && !code.equals(tree.output.trim())) + "}";
+        }
+
+        /**
+         * Every file git would save (ignored ones left out) as one git tree id, the same steps as
+         * fingerprint() in gradle/code-version.gradle: keep them alike. A copy of the index keeps
+         * the real one untouched.
+         */
+        static String codeFingerprint() {
+            Result index = run(List.of("git", "rev-parse", "--git-path", "index"), 5);
+            if (index.code != 0) return null;
+            Path real = ROOT.resolve(index.output.trim());
+            Path copy = null;
+            try {
+                copy = Files.createTempFile("code-version", ".index");
+                if (Files.exists(real)) Files.copy(real, copy, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+                else Files.delete(copy);
+                String env = copy.toString();
+                if (git(env, "add", "--all").code != 0) return null;
+                Result tree = git(env, "write-tree");
+                return tree.code == 0 ? tree.output.trim() : null;
+            } catch (IOException e) {
+                return null;
+            } finally {
+                try {
+                    if (copy != null) Files.deleteIfExists(copy);
+                } catch (IOException e) {
+                    // A temporary file
+                }
+            }
+        }
+
+        static Result git(String index, String... args) {
+            try {
+                ProcessBuilder builder = new ProcessBuilder(concat(List.of("git"), args)).directory(ROOT.toFile());
+                builder.environment().put("GIT_INDEX_FILE", index);
+                builder.redirectError(ProcessBuilder.Redirect.DISCARD);
+                Process p = builder.start();
+                p.getOutputStream().close();
+                String out = new String(p.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
+                if (!p.waitFor(20, TimeUnit.SECONDS)) {
+                    p.destroyForcibly();
+                    return new Result(1, "timed out");
+                }
+                return new Result(p.exitValue(), out);
+            } catch (IOException e) {
+                return new Result(NOT_FOUND, e.toString());
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                return new Result(1, "interrupted");
+            }
+        }
+
+        /**
+         * What the robot app wrote when it last started. "state" is: known; no-app (no robot app at
+         * all); or unknown (an app sent before this existed, or not started since it was sent).
+         */
+        static String onRobot(Robot r) {
+            Result out = run(concat(r.adb, "-s", r.serial, "shell",
+                    "cat " + ON_ROBOT + " 2>/dev/null; echo ---; dumpsys package " + APP + " | grep lastUpdateTime"), 8);
+            if (out.code != 0) return "null";
+            String[] parts = out.output.split("---", 2);
+            java.util.Map<String, String> file = new java.util.HashMap<>();
+            for (String line : parts[0].split("\\r?\\n")) {
+                int eq = line.indexOf('=');
+                if (eq > 0) file.put(line.substring(0, eq).trim(), line.substring(eq + 1).trim());
+            }
+            java.util.regex.Matcher installed = Pattern.compile("lastUpdateTime=(\\S+ \\S+)").matcher(parts.length > 1 ? parts[1] : "");
+            if (!installed.find()) return "{\"state\":\"no-app\"}";
+            if (!installed.group(1).equals(file.get("installed")) || !file.containsKey("code")) {
+                return "{\"state\":\"unknown\",\"installed\":" + str(installed.group(1)) + "}";
+            }
+            return "{\"state\":\"known\",\"commit\":" + str(file.get("commit")) + ",\"branch\":" + str(file.get("branch"))
+                    + ",\"code\":" + str(file.get("code")) + ",\"changes\":" + "true".equals(file.get("changes"))
+                    + ",\"installed\":" + str(installed.group(1)) + "}";
+        }
+    }
+
     // ---- The deploy ----
 
     /** The one deploy that can run at a time, and what it's doing. */
@@ -343,6 +469,7 @@ public class DeployPage {
             }
             setStep(2);
             stream(concat(adb, "-s", serial, "shell", "monkey", "-p", APP, "-c", "android.intent.category.LAUNCHER", "1"));
+            Code.forget();
             synchronized (this) {
                 state = "done";
                 step = 3;
