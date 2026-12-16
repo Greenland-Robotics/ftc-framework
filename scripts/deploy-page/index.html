@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Send code to the robot</title>
 <style>
+  .sub.ok { color: var(--ok); } .sub.wait { color: var(--wait); font-weight: 600; }
   :root {
     --bg: #f4f6f8; --card: #ffffff; --text: #1d2430; --muted: #5d6878; --line: #dfe4ea;
     --go: #1f8a4c; --go-hover: #19733f; --go-text: #ffffff;
@@ -213,13 +214,29 @@ function showJob(job) {
   if (atBottom) log.scrollTop = log.scrollHeight;
 }
 
+/** Which code the robot has, next to this computer's. The same in scripts/home and scripts/deploy-page: keep them alike. */
+function codeNote(code) {
+  const here = code && code.here, robot = code && code.robot, short = c => (c || "").slice(0, 7);
+  const sent = robot && robot.installed ? `, sent ${robot.installed.slice(5, 16).replace(" ", " at ")}` : "";
+  if (!robot) return {kind: "", text: "Connect the robot to see which code is on it."};
+  if (robot.state === "no-app") return {kind: "wait", text: "The robot has no robot app yet. Send your code to it."};
+  if (robot.state !== "known") return {kind: "wait", text: "Can't tell which code is on the robot yet. Send your code once, or wait for the robot app to start."};
+  const what = `${short(robot.commit)} on ${robot.branch}${robot.changes ? ", with changes not committed" : ""}${sent}`;
+  if (!here) return {kind: "", text: `On the robot: ${what}.`};
+  if (robot.code === here.code) return {kind: "ok", text: `✓ The robot has your code (${what}).`};
+  const other = robot.branch !== here.branch ? ` It came from the branch ${robot.branch}; you're on ${here.branch}.` : "";
+  return {kind: "wait", text: `⚠ Your code has changes the robot doesn't have yet. Send it to try them.${other} On the robot: ${what}.`};
+}
+
 async function refresh() {
   try {
     const s = await (await fetch("/api/status")).json();
     name = s.name;
     $("title").textContent = `Send code to ${s.name}`;
     document.title = `Send code to ${s.name}`;
-    $("branch").textContent = s.branch ? `Code from: ${s.branch}` : "";
+    const note = codeNote(s.code);
+    $("branch").textContent = note.text;
+    $("branch").className = "sub " + note.kind;
     const found = showRobot(s.robot);
     const running = s.job.state === "running";
     $("send").disabled = !found || running;

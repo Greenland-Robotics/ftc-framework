@@ -25,7 +25,7 @@ Working in a robot's repo, ask of every change: would next year's robot want thi
 They share no git history, so GitHub can't sync them and `git merge` conflicts on everything. Copy commits instead:
 
 1. In the robot's repo, put the generic part in **its own commit**, with no robot or season names in it.
-2. **Open a PR against the framework too**, in the same piece of work. If it is public or another school's, ask the user first: it shares their code. No write access? `gh repo fork` it and open the PR from the fork. In a fresh clone, branch from `main`, fetch the robot's branch and `git cherry-pick -x <commit>`. Commands: the framework's README, "Share a change with every robot".
+2. **Open a PR against the framework too**, in the same piece of work. If it is public or another school's, ask the user first: it shares their code. No write access? `gh repo fork` it and open the PR from the fork. In the framework's checkout (see "Shipping"), branch from `main`, fetch the robot's branch and `git cherry-pick -x <commit>`. Commands: the framework's README, "Share a change with every robot".
 3. Do the same for this season's other robots. Link the PRs to each other.
 4. READMEs usually conflict: keep the target's and redo the edit in its words. Never overwrite a robot's `Constants.java`, `Robot.java`, `twin/robot.xml`, `twin/robot.properties` or `twin/game/`.
 
@@ -62,9 +62,12 @@ Say each thing once and link to it. In the framework, setup steps live only in `
 
 ## Shipping
 
-1. Branch from an up-to-date `main`, in a worktree or a fresh clone. Leave the user's own checkout alone.
-2. Test: read [references/testing.md](references/testing.md).
-3. One PR per repo. The body says what changed, why, how it was tested, and what wasn't (for example "not run on a robot").
-4. Merge only when the user asks and that repo's CI has passed: `gh pr merge <n> --merge --delete-branch`.
+Students follow changes in their editor's diff view, so work where they can see it:
+
+1. **No git worktrees.** Work in the folder the user opened. For another repo (the framework, this season's other robots), use its checkout next to this one (`../<repo>`), or clone it there if there is none.
+2. **One local branch per piece of work.** If the checkout is on `main`, `git pull`, then `git switch -c <short-name>`. If it has uncommitted changes that aren't part of this work, or is on someone else's branch, ask before switching.
+3. **Push early, keep it in sync.** Push the new branch and open a **draft** PR right away. Push after every commit, so GitHub always matches the computer. One PR per repo; the body says what changed, why, how it was tested, and what wasn't (for example "not run on a robot").
+4. Test: read [references/testing.md](references/testing.md).
+5. **Merge at the end of the day.** When the work runs and that repo's CI has passed, suggest merging, and merge only when the user says so: `gh pr ready <n> && gh pr merge <n> --merge --delete-branch`. Then `git switch main && git pull`. Don't leave a branch for days: the repos drift apart.
 
 Installing on a Control Hub replaces its app: only the user does it, or you after asking. For deploy or Driver Station problems, read [references/robot.md](references/robot.md).
