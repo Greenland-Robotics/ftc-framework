@@ -53,6 +53,44 @@ class FlywheelTest {
     }
 
     @Test
+    void runsBackwardUntilToldToStopThenSpinsAgain() {
+        Wheel wheel = new Wheel();
+        Flywheel flywheel = new Flywheel(wheel, 28).tolerance(100);
+        wheel.rpm = 3000;
+        Node spin = flywheel.spin(3000);
+        spin.tick();
+        flywheel.periodic();
+        assertTrue(flywheel.atSpeed());
+
+        flywheel.runBackward(0.4);
+        flywheel.periodic();
+        assertTrue(flywheel.isRunningBackward());
+        assertEquals(-0.4, wheel.power, 1e-9, "backward wins over spin()");
+        assertFalse(flywheel.atSpeed(), "never at speed while running backward");
+
+        flywheel.runBackward(2);
+        flywheel.periodic();
+        assertEquals(-1, wheel.power, 1e-9, "at most full power");
+
+        flywheel.runBackward(0);
+        flywheel.periodic();
+        assertFalse(flywheel.isRunningBackward());
+        assertTrue(wheel.power > 0, "spin() takes over again");
+    }
+
+    @Test
+    void runsBackwardWhileStopped() {
+        Wheel wheel = new Wheel();
+        Flywheel flywheel = new Flywheel(wheel, 28);
+        flywheel.runBackward(0.5);
+        flywheel.periodic();
+        assertEquals(-0.5, wheel.power, 1e-9);
+        flywheel.runBackward(-0.5);         // Negative counts as off
+        flywheel.periodic();
+        assertEquals(0, wheel.power, 1e-9);
+    }
+
+    @Test
     void spinStopsTheWheelWhenHalted() {
         Wheel wheel = new Wheel();
         Flywheel flywheel = new Flywheel(wheel, 28);

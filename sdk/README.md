@@ -172,7 +172,8 @@ race(robot.shooter.spin(4200),
 | `spin(rpm)` | Holds that speed until halted, then stops |
 | `spinUp(rpm)` | Succeeds once at speed and keeps spinning until `stop()` |
 | `stop()` | |
-| `rpm()`, `targetRpm()`, `atSpeed()` | |
+| `runBackward(power)` | Spins it backward at that power (0 to 1), to clear a stuck piece, until called with 0. Wins over `spin` meanwhile. Call it every loop, like `runBackward(operator.rightTriggerAmount().getAsDouble())` |
+| `rpm()`, `targetRpm()`, `atSpeed()`, `isRunningBackward()` | |
 
 **Two motors on one wheel** (or one lift, one arm)? Give the part a [`MotorPair`](src/sdk/hardware/MotorPair.java): both get the same power, and the first one's encoder is read. Reverse one so they push the same way:
 

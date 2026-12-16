@@ -32,6 +32,12 @@ import subsystem.Subsystem;
  * </pre>
  * Power is {@code friction + target / maxRpm + kP × (target - rpm)}. The Tune OpMode measures
  * all three ({@link #autoTune}).
+ *
+ * <p>A piece stuck in the wheel? {@link #runBackward(double)} spins it the other way at a set
+ * power, for example as long as a trigger is pulled:
+ * <pre>
+ * robot.shooter.runBackward(operator.rightTriggerAmount().getAsDouble());   // in runLoop(): 0 when let go
+ * </pre>
  */
 public class Flywheel implements Subsystem, Tunable {
     private final Motor motor;
@@ -45,6 +51,7 @@ public class Flywheel implements Subsystem, Tunable {
     private double targetRpm;
     private double rpm;
     private boolean atSpeed;
+    private double backwardPower;
 
     public Flywheel(Motor motor, double ticksPerRev) {
         this(motor, ticksPerRev, Clock.system());
@@ -97,6 +104,20 @@ public class Flywheel implements Subsystem, Tunable {
         return instant(() -> setTarget(0));
     }
 
+    /**
+     * Spins backward at {@code power} (0 to 1), to clear a stuck piece, until called again with 0.
+     * While it runs backward, that wins over {@link #spin}, and {@link #atSpeed()} is false. Not a
+     * behavior: call it every loop, for example with a trigger's value.
+     */
+    public void runBackward(double power) {
+        backwardPower = clamp(power, 0, 1);
+    }
+
+    /** Whether it's running backward right now. */
+    public boolean isRunningBackward() {
+        return backwardPower > 0;
+    }
+
     // ---- Checks ----
 
     public double rpm() {
@@ -123,9 +144,13 @@ public class Flywheel implements Subsystem, Tunable {
     @Override
     public void periodic() {
         rpm = motor.velocity() * 60 / ticksPerRev;
-        atSpeed = targetRpm > 0 && Math.abs(rpm - targetRpm) <= tolerance;
+        atSpeed = backwardPower == 0 && targetRpm > 0 && Math.abs(rpm - targetRpm) <= tolerance;
         if (!Double.isNaN(tuningPower)) {
             motor.setPower(clamp(tuningPower, 0, 1));
+            return;
+        }
+        if (backwardPower > 0) {
+            motor.setPower(-backwardPower);
             return;
         }
         if (targetRpm <= 0) {
