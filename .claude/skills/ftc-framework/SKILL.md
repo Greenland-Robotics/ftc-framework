@@ -37,6 +37,20 @@ Before writing a mechanism, look in `sdk/README.md`. Build with its parts (`Lift
 
 Something missing? If any robot could use it, add it to the sdk with a test and send it to the framework. Don't leave a generic helper in one robot's `robot/subsystems/`.
 
+## Change the class that owns it
+
+Before adding a class, ask: could the class that already does this job do it with one more method or setting? If so, change that class, even when it's in the sdk and you're working in a robot's repo.
+
+- **No new class, subclass or wrapper for a small addition.** It hides the feature from every other robot, and leaves two classes that do nearly the same thing.
+- **A new class needs a job of its own**: its own hardware, its own state, and a name that says what it is, not how it differs from another class.
+- **Leave the default as it was.** Robots that don't use the addition behave the same. Add a test for it, and send it to the framework ("Keeping the repos in sync").
+- **Only this robot's numbers differ?** Pass them in from `Robot.java`. That needs no class either.
+- **Fix it at the source.** Don't work around a missing feature or a bug in an OpMode, or copy a class to change a line of it.
+
+**Example:** a robot's flywheel had to spin backward to clear a stuck ball.
+- **Wrong:** `TwoWayFlywheel extends Flywheel` in `robot/subsystems/`, a whole class to add one method. It had to set the motor's power again after `Flywheel` had just set it, and no other robot could use it.
+- **Right:** `runBackward(power)` in the sdk's `Flywheel`. Every robot has it, one place sets the power, `atSpeed()` stays correct, and tests cover it.
+
 ## Where code goes
 
 `robot → pedro → sdk → framework`. Each module's README documents its classes.
