@@ -7,6 +7,14 @@ description: How to change, test and ship FTC robot code built on ftc-framework.
 
 Students may be young and new to code. Anything they see (Driver Station names, telemetry, errors, pages, READMEs) is plain language they can act on without a mentor.
 
+## Work in the main checkout
+
+**By default, make every change in the repo's main checkout**: the normal project folder, on a branch. **Not in a git worktree.** Students have that folder open and follow along in their editor as files change. A worktree is a hidden second copy, so they see nothing.
+
+- Check before the first edit: `git worktree list` shows the main checkout first. For another repo (the framework, this season's other robots), use its main checkout next to this one (`../<repo>`), or clone it there if there is none.
+- **Use a worktree only when the user asks for one, or when it's necessary**, for example when the main checkout has someone's unfinished work that can't be moved. Say why first, and where the files are.
+- **Did this session start in a worktree?** Say so before editing, and suggest a new session with **worktree** turned off. If the user wants to go on here, commit often and bring each commit to a branch in the main checkout with `git merge --ff-only`, so it shows up there.
+
 ## Where a change goes
 
 - `ftc-framework` is the template. It is the same every year: **no school, season, game or robot names** in its code, docs or skills. Say "this year's robot". Past seasons in `examples/ftc/seasons/` are fine.
@@ -76,9 +84,7 @@ Say each thing once and link to it. In the framework, setup steps live only in `
 
 ## Shipping
 
-Students follow changes in their editor's diff view, so work where they can see it:
-
-1. **No git worktrees.** Work in the folder the user opened. For another repo (the framework, this season's other robots), use its checkout next to this one (`../<repo>`), or clone it there if there is none.
+1. **Work in the main checkout**, not a worktree (see "Work in the main checkout").
 2. **One local branch per piece of work.** If the checkout is on `main`, `git pull`, then `git switch -c <short-name>`. If it has uncommitted changes that aren't part of this work, or is on someone else's branch, ask before switching.
 3. **Push early, keep it in sync.** Push the new branch and open a **draft** PR right away. Push after every commit, so GitHub always matches the computer. One PR per repo; the body says what changed, why, how it was tested, and what wasn't (for example "not run on a robot").
 4. Test: read [references/testing.md](references/testing.md).
